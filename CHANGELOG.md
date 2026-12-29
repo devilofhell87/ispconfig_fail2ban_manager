@@ -5,7 +5,7 @@
 ### Added
 
 - The button **Check for updates** asks GitHub for the latest release right away.
-- A message on the home page of the panel tells administrators about a new version.
+- A message on the home page of the panel and an email tell administrators about a new version.
 
 ### Changed
 

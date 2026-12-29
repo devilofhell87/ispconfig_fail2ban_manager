@@ -24,25 +24,38 @@ class ispconfig_fail2ban_manager_updater {
 			$known['checked'] = time();
 			if($latest !== false) $known['version'] = $latest;
 		}
-		$known['notified'] = $this->notify($known['version'], $known['notified']);
+		//* once for every new version. Saved before: a problem with the mail must not repeat it every minute.
+		$known['notified'] = version_compare($known['version'], fail2ban_net::VERSION, '>') ? $known['version'] : '';
 		if($known !== $before) file_put_contents($file, json_encode($known));
+		if($known['notified'] !== $before['notified']) $this->notify($known['notified']);
 		return $known['version'];
 	}
 
-	/**
-	 * Message on the home page of the panel, once for every new version. The administrator can close it,
-	 * after the update it goes away by itself. Returns the version the message is about, '' for none.
-	 */
-	private function notify($version, $notified) {
+	/** Tell the administrator about a new version: message on the home page of the panel and email. $version = '' takes the message back. */
+	private function notify($version) {
 		global $app;
 
-		$new = ($version != '' && version_compare($version, fail2ban_net::VERSION, '>')) ? $version : '';
-		if($new === $notified) return $notified;
 		$app->uses('message');
 		$app->message->hide_by_message_relation(self::MESSAGE);
+		if($version == '') return;
+		$text = 'Fail2ban: version '.$version.' of the extension is available, this server has '.fail2ban_net::VERSION.'. Install it under Monitor > Fail2ban > Updates.';
 		//* user 1 is the administrator, clients do not see the message
-		if($new != '') $app->message->add('Fail2ban: version '.$new.' of the extension is available, this server has '.fail2ban_net::VERSION.'. Install it under Monitor > Fail2ban > Updates.', 'info', 1, 1, self::MESSAGE);
-		return $new;
+		$app->message->add($text, 'info', 1, 1, self::MESSAGE);
+		$this->mail($version, $text);
+	}
+
+	/** To the administrator address of the system configuration, like the other mails of the panel */
+	private function mail($version, $text) {
+		global $app, $conf;
+
+		$app->uses('getconf,functions');
+		$config = $app->getconf->get_global_config('mail');
+		$to = isset($config['admin_mail']) ? trim($config['admin_mail']) : '';
+		if(!filter_var($to, FILTER_VALIDATE_EMAIL) || !empty($conf['demo_mode'])) return;
+		$from = !empty($config['server_sender_mail']) ? $config['server_sender_mail'] : $to;
+		$server = $app->dbmaster->queryOneRecord('SELECT server_name FROM server WHERE server_id = ?', $conf['server_id']);
+		$app->functions->mail($to, 'Fail2ban extension: version '.$version.' is available',
+			$text."\n\nServer: ".$server['server_name']."\nChanges: ".fail2ban_release::URL.'/tag/v'.$version."\n", $from);
 	}
 
 	/** Returns array(state, code) like the jobs of ispconfig_fail2ban_manager */
