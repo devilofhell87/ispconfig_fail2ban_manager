@@ -65,7 +65,8 @@ Instead of the package you can use a copy of the repository and run its `install
 ## Update
 
 Open **Monitor > Fail2ban > Updates** and press **Update** next to a server, or **Update all**. It takes
-about a minute. The servers need access to `github.com` and `release-assets.githubusercontent.com` over HTTPS.
+about a minute. The servers need access to `github.com` and `release-assets.githubusercontent.com` over HTTPS, for
+the button **Changelog** the server of the panel also `raw.githubusercontent.com`.
 
 Servers with a version before 1.9.0, or without access to GitHub, are updated by hand: unpack the new
 version and run `install.sh` again, on the master first and then on each slave. It ends with

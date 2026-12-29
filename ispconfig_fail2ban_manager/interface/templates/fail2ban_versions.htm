@@ -6,7 +6,7 @@
 <tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
 <tmpl_if name="by_hand"><div class="alert alert-warning">{tmpl_var name='by_hand'}</div></tmpl_if>
 
-<p>{tmpl_var name='description'} &nbsp; <button type="button" class="btn btn-default formbutton-success" id="fail2ban_check" onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=check');">{tmpl_var name='check_txt'}</button><tmpl_if name="new_version"> &nbsp; <span class="text-warning"><i class="fa fa-gift" aria-hidden="true"></i> {tmpl_var name='new_version'}</span></tmpl_if><tmpl_if name="no_release"> &nbsp; {tmpl_var name='no_release'}</tmpl_if></p>
+<p>{tmpl_var name='description'} &nbsp; <button type="button" class="btn btn-default formbutton-success" id="fail2ban_check" onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=check');">{tmpl_var name='check_txt'}</button> <button type="button" class="btn btn-default formbutton-default" id="fail2ban_changelog_button" aria-haspopup="dialog">{tmpl_var name='changelog_txt'}</button><tmpl_if name="new_version"> &nbsp; <span class="text-warning"><i class="fa fa-gift" aria-hidden="true"></i> {tmpl_var name='new_version'}</span></tmpl_if><tmpl_if name="no_release"> &nbsp; {tmpl_var name='no_release'}</tmpl_if></p>
 <p><span class="text-{tmpl_var name='summary_class'}"><i class="fa {tmpl_var name='summary_icon'}" aria-hidden="true"></i> {tmpl_var name='summary'}</span></p>
 <button type="button" class="btn btn-default formbutton-success" id="fail2ban_update_all"<tmpl_unless name="can_update_any"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=update&server=0', {tmpl_var name='confirm_update_all'});">{tmpl_var name='update_all_txt'}</button>
 
@@ -54,6 +54,40 @@
 <!-- what the icons of the rows mean -->
 <p class="marginTop15 text-muted"><small>{tmpl_var name='legend_txt'}: &nbsp; <span style="white-space:nowrap"><i class="fa fa-star text-warning" aria-hidden="true"></i> Master</span> &nbsp;&nbsp; <span style="white-space:nowrap"><i class="bi bi-cloud-download" aria-hidden="true"></i> {tmpl_var name='update_txt'}</span> &nbsp;&nbsp; <span style="white-space:nowrap"><i class="fa fa-cog" aria-hidden="true"></i> {tmpl_var name='update_running_txt'}</span></small></p>
 {tmpl_var name='fail2ban_script'}
+
+<!-- the popup of ISPConfig. Its body has no class modal-body, themes with an own list of jobs empty that one. -->
+<div class="modal fade" id="fail2ban_changelog" tabindex="-1" role="dialog" aria-labelledby="fail2ban_changelog_title">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="{tmpl_var name='close_txt'}"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title" id="fail2ban_changelog_title">{tmpl_var name='changelog_txt'}</h4>
+			</div>
+			<div id="fail2ban_changelog_text" style="padding:5px 20px 15px;max-height:65vh;overflow-y:auto"></div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default formbutton-default" data-dismiss="modal">{tmpl_var name='close_txt'}</button>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+(function() {
+	//* outside of the page, or its backdrop covers it. One of an earlier visit is removed.
+	$('body > #fail2ban_changelog').remove();
+	var popup = $('#fail2ban_changelog').appendTo('body'), text = $('#fail2ban_changelog_text'), loaded = false;
+	$('#fail2ban_changelog_button').on('click', function() {
+		popup.modal('show');
+		if(loaded) return;
+		text.html('<p class="marginTop15"><i class="fa fa-cog fa-spin" aria-hidden="true"></i></p>');
+		var failed = function() { text.empty().append($('<p class="marginTop15 text-danger">').text({tmpl_var name='changelog_error'})); };
+		$.ajax({ url: 'monitor/fail2ban_versions.php?show=changelog', dataType: 'json', cache: false }).done(function(data) {
+			if(!data || !data.html) return failed();
+			loaded = true;
+			text.html(data.html);
+		}).fail(failed);
+	});
+})();
+</script>
 <tmpl_if name="refresh">
 <script type="text/javascript">
 	//* show the result of the running updates, unless the page was left

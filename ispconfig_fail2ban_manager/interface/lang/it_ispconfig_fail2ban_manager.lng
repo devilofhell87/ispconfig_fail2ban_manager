@@ -155,3 +155,6 @@ $wb['hour_txt'] = 'Ora';
 $wb['minute_txt'] = 'Minuti';
 $wb['clear_txt'] = 'Azzera';
 $wb['apply_txt'] = 'Applica';
+$wb['changelog_txt'] = 'Changelog';
+$wb['close_txt'] = 'Chiudi';
+$wb['error_changelog_txt'] = 'Impossibile leggere il changelog da GitHub. Verificare che il server del pannello raggiunga github.com e raw.githubusercontent.com.';

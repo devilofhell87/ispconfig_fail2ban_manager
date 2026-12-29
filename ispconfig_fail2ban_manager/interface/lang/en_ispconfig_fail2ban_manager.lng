@@ -155,3 +155,6 @@ $wb['hour_txt'] = 'Hour';
 $wb['minute_txt'] = 'Minute';
 $wb['clear_txt'] = 'Clear';
 $wb['apply_txt'] = 'Apply';
+$wb['changelog_txt'] = 'Changelog';
+$wb['close_txt'] = 'Close';
+$wb['error_changelog_txt'] = 'The changelog could not be read from GitHub. Check that the server of the panel can reach github.com and raw.githubusercontent.com.';

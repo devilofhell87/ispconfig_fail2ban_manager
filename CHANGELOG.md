@@ -18,6 +18,7 @@
 - **Latest jobs** is a page of its own in the menu, with a filter. It shows the user who requested a ban or unban.
 - The **Whitelist** shows who added an entry in a column of its own.
 - **Activity** can be limited to a period, with a calendar for its start and its end.
+- **Updates** has a button **Changelog** that shows the changes of the new version in a popup.
 - The page **Address log** is called **Activity**. Its table says which address and which servers it is waiting for.
 
 ## 1.10.0 - 2026-12-29

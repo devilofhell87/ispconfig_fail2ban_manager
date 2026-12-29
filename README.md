@@ -48,6 +48,7 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 **Updates**
 
 - Shows the version of the extension on every server and which ones have to be updated.
+- **Changelog** shows what is new in the latest version before you update.
 - Updates one server or all of them to the latest release, see [Updates](#updates).
 
 The pages are in English and Italian and follow the language of the ISPConfig user.

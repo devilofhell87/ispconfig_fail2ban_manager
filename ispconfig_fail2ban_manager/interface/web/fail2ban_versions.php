@@ -45,6 +45,18 @@ foreach($servers as $server) {
 	}
 }
 
+//* the popup with the changes: of the new version, or of the present one when there is none
+if($ui->input('show') == 'changelog') {
+	$app->uses('fail2ban_release');
+	if(!isset($_SESSION['fail2ban_changelog'][$latest])) {
+		$text = $app->fail2ban_release->changelog($latest);
+		$html = $text === false ? '' : $app->fail2ban_release->changes($text, fail2ban_net::VERSION, $latest);
+		if($html != '') $_SESSION['fail2ban_changelog'] = array($latest => $html);
+	}
+	header('Content-Type: application/json; charset=utf-8');
+	die(json_encode(array('html' => isset($_SESSION['fail2ban_changelog'][$latest]) ? $_SESSION['fail2ban_changelog'][$latest] : ''), JSON_INVALID_UTF8_SUBSTITUTE));
+}
+
 //* Which servers can be updated from here
 $updates = $ui->updates();
 $can_update = array();
@@ -130,6 +142,7 @@ $app->tpl->setVar('summary_icon', $outdated ? 'fa-arrow-circle-up' : 'fa-check-c
 $app->tpl->setVar('by_hand', $by_hand ? $ui->esc(sprintf($wb['update_by_hand_txt'], implode(', ', $by_hand))) : '');
 $app->tpl->setVar('can_update_any', $can_update ? 1 : 0);
 $app->tpl->setVar('confirm_update_all', $ui->escJs($wb['confirm_update_all_txt']));
+$app->tpl->setVar('changelog_error', json_encode($wb['error_changelog_txt'], JSON_HEX_TAG | JSON_HEX_AMP));
 $app->tpl->setVar('refresh', $refresh ? bin2hex(random_bytes(4)) : '');
 
 $ui->show($wb);
