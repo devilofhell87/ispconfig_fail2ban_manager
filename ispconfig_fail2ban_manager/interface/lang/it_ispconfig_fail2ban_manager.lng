@@ -140,3 +140,7 @@ $wb['result_update_failed_txt'] = 'L\'aggiornamento non è riuscito, resta la ve
 $wb['result_update_no_release_txt'] = 'L\'aggiornamento non è riuscito: il server non è riuscito a leggere l\'ultima versione da GitHub.';
 $wb['result_update_download_txt'] = 'L\'aggiornamento non è riuscito: il server non è riuscito a scaricare il pacchetto da GitHub.';
 $wb['result_update_package_txt'] = 'L\'aggiornamento non è riuscito: il pacchetto scaricato non è completo.';
+$wb['check_txt'] = 'Cerca aggiornamenti';
+$wb['check_available_txt'] = 'È disponibile la versione %s.';
+$wb['check_current_txt'] = 'Niente da aggiornare, la %s è l\'ultima versione.';
+$wb['error_check_txt'] = 'GitHub non ha risposto. Controllare che il server del pannello raggiunga github.com.';

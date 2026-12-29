@@ -140,3 +140,7 @@ $wb['result_update_failed_txt'] = 'The update failed, the previous version stays
 $wb['result_update_no_release_txt'] = 'The update failed: the server could not read the latest version from GitHub.';
 $wb['result_update_download_txt'] = 'The update failed: the server could not download the package from GitHub.';
 $wb['result_update_package_txt'] = 'The update failed: the downloaded package is not complete.';
+$wb['check_txt'] = 'Check for updates';
+$wb['check_available_txt'] = 'Version %s is available.';
+$wb['check_current_txt'] = 'Nothing to update, %s is the latest version.';
+$wb['error_check_txt'] = 'GitHub did not answer. Check that the server of the panel can reach github.com.';

@@ -2,6 +2,7 @@
 # The files are copied, not linked: the panel may run with an open_basedir that excludes extensions/
 
 # server part
+c:lib/fail2ban_release.inc.php:server/lib/classes/fail2ban_release.inc.php
 c:lib/fail2ban_net.inc.php:server/lib/classes/fail2ban_net.inc.php
 c:server/ispconfig_fail2ban_manager.inc.php:server/lib/classes/ispconfig_fail2ban_manager.inc.php
 c:server/ispconfig_fail2ban_manager_updater.inc.php:server/lib/classes/ispconfig_fail2ban_manager_updater.inc.php
@@ -9,6 +10,7 @@ c:server/ispconfig_fail2ban_manager_plugin.inc.php:server/plugins-enabled/ispcon
 c:server/110-ispconfig_fail2ban_manager.inc.php:server/lib/classes/cron.d/110-ispconfig_fail2ban_manager.inc.php
 
 # panel
+c:lib/fail2ban_release.inc.php:interface/lib/classes/fail2ban_release.inc.php
 c:lib/fail2ban_net.inc.php:interface/lib/classes/fail2ban_net.inc.php
 c:interface/lib/ispconfig_fail2ban_manager_ui.inc.php:interface/lib/classes/ispconfig_fail2ban_manager_ui.inc.php
 c:interface/web/fail2ban_bans.php:interface/web/monitor/fail2ban_bans.php

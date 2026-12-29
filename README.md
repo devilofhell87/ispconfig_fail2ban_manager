@@ -49,8 +49,8 @@ The pages are in English and Italian and follow the language of the ISPConfig us
 
 ## Updates
 
-- The master asks GitHub once an hour for the number of the latest release. It sends no data about your
-  servers.
+- The master asks GitHub once an hour for the number of the latest release, the button **Check for updates**
+  does it right away. No data about your servers is sent.
 - With the button **Update** a server downloads that release from GitHub over HTTPS and installs it as
   root. The address of this repository is fixed in the extension: the panel can start an update, but it
   can not choose another source or an older version.

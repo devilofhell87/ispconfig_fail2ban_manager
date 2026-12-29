@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0 - 2026-12-29
+
+### Added
+
+- **Versions:** the button **Check for updates** asks GitHub for the latest release right away.
+
 ## 1.9.1 - 2026-12-29
 
 ### Changed

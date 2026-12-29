@@ -6,7 +6,7 @@
 class fail2ban_net {
 
 	//* same as in the file version, build.sh compares them
-	const VERSION = '1.9.1';
+	const VERSION = '1.10.0';
 
 	//* older servers do not work completely with this panel and have to be updated
 	const SERVER_VERSION = '1.8.0';

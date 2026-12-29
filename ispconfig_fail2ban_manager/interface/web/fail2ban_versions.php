@@ -20,12 +20,27 @@ $classes = array('current' => 'success', 'available' => 'warning', 'required' =>
 $fail2ban = array('ok' => 'fail2ban_running_txt', 'down' => 'fail2ban_down_txt', 'not_installed' => 'fail2ban_missing_txt');
 
 $servers = $ui->servers();
+$msg = '';
+$error = '';
+$do = $_SERVER['REQUEST_METHOD'] == 'POST' ? $ui->input('do') : '';
+if($do != '') $app->auth->csrf_token_check();
+
+//* Ask GitHub right now. The session keeps the answer until the master knows it too, within an hour.
+$checked = isset($_SESSION['fail2ban_latest']) ? $_SESSION['fail2ban_latest'] : '';
+if($do == 'check') {
+	$app->uses('fail2ban_release');
+	$answer = $app->fail2ban_release->latest();
+	if($answer === false) $error = $wb['error_check_txt'];
+	else $checked = $_SESSION['fail2ban_latest'] = $answer;
+}
+
 //* the latest release as the master knows it, or what is already installed somewhere
-$release = '';
+$release = $checked;
 $latest = fail2ban_net::VERSION;
 foreach($servers as $server) {
-	if(!empty($server['data']['latest']) && is_string($server['data']['latest'])) $release = $server['data']['latest'];
-	foreach(array($release, $ui->version($server)) as $version) {
+	$known = isset($server['data']['latest']) && is_string($server['data']['latest']) ? $server['data']['latest'] : '';
+	if($release == '') $release = $known;
+	foreach(array($checked, $known, $ui->version($server)) as $version) {
 		if(preg_match('/^\d+\.\d+\.\d+$/D', $version) && version_compare($version, $latest, '>')) $latest = $version;
 	}
 }
@@ -34,17 +49,16 @@ foreach($servers as $server) {
 $updates = $ui->updates();
 $can_update = array();
 $by_hand = array();
+$outdated = false;
 foreach($servers as $id => $server) {
 	$version = $ui->version($server);
 	if($server['data'] === null || fail2ban_net::updateState($version, $latest) == 'current') continue;
+	$outdated = true;
 	if($version == '' || version_compare($version, fail2ban_net::UPDATE_VERSION, '<')) $by_hand[] = $server['name'];
 	elseif(!isset($updates[$id]) || !$updates[$id]['running']) $can_update[$id] = $id;
 }
 
-$msg = '';
-$error = '';
-if($ui->input('do') == 'update' && $_SERVER['REQUEST_METHOD'] == 'POST') {
-	$app->auth->csrf_token_check();
+if($do == 'update') {
 	$server_id = $app->functions->intval($ui->input('server'));
 	$count = 0;
 	foreach($can_update as $id) {
@@ -57,6 +71,8 @@ if($ui->input('do') == 'update' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 	else $error = $wb['error_no_update_txt'];
 	$updates = $ui->updates();
 }
+
+if($do == 'check' && $error == '') $msg = sprintf($wb[$outdated ? 'check_available_txt' : 'check_current_txt'], $latest);
 
 $records = array();
 $refresh = false;
