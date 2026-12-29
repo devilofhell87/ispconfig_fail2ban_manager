@@ -75,7 +75,7 @@ if($do == 'update') {
 
 //* a new version shows next to the button
 $is_new = version_compare($latest, fail2ban_net::VERSION, '>');
-if($do == 'check' && $error == '' && !$is_new) $msg = sprintf($wb['check_current_txt'], $latest);
+if($do == 'check' && $error == '' && !$is_new) $msg = $wb['check_current_txt'];
 
 $filter = $ui->filter('versions', array('search_name'));
 $records = array();

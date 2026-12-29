@@ -66,34 +66,46 @@
 <input type="hidden" name="search" value="{tmpl_var name='search'}" />
 {tmpl_var name='fail2ban_script'}
 
-<!-- the calendars of the period, opened by the field in the column Time: a table like the list -->
-<div class="table-wrapper" id="fail2ban_period_box" role="dialog" aria-label="{tmpl_var name='period_txt'}" style="display:none;position:absolute;z-index:1000;width:auto;max-width:100%;box-shadow:0 6px 12px rgba(0,0,0,.3)">
-	<table class="table" style="width:auto;margin:0">
-		<thead class="dark">
-			<tr>
-				<th data-sortable="false">{tmpl_var name='from_txt'}</th>
-				<th data-sortable="false">{tmpl_var name='to_txt'}</th>
-			</tr>
-		</thead>
+<!-- the calendars of the period, opened by the field in the column Time: tables like the list, below each other in a narrow window -->
+<div class="table-wrapper" id="fail2ban_period_box" role="dialog" aria-label="{tmpl_var name='period_txt'}" style="display:none;position:absolute;z-index:1000;box-shadow:0 6px 12px rgba(0,0,0,.3)">
+	<div style="display:flex;flex-wrap:wrap">
+		<table class="table" data-end="from" style="flex:1 1 240px;width:auto;margin:0">
+			<thead class="dark">
+				<tr><th data-sortable="false">{tmpl_var name='from_txt'}</th></tr>
+			</thead>
+			<tfoot>
+				<tr>
+					<td>
+						<div class="fail2ban-calendar" style="display:flex;justify-content:center"></div>
+						<div class="form-group-sm" style="display:flex;align-items:center;gap:6px">
+							<select class="form-control chosen-select disableChangeEvent fail2ban-hour" aria-label="{tmpl_var name='from_txt'}: {tmpl_var name='hour_txt'}"></select> :
+							<select class="form-control chosen-select disableChangeEvent fail2ban-minute" aria-label="{tmpl_var name='from_txt'}: {tmpl_var name='minute_txt'}"></select>
+						</div>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+		<table class="table" data-end="to" style="flex:1 1 240px;width:auto;margin:0">
+			<thead class="dark">
+				<tr><th data-sortable="false">{tmpl_var name='to_txt'}</th></tr>
+			</thead>
+			<tfoot>
+				<tr>
+					<td>
+						<div class="fail2ban-calendar" style="display:flex;justify-content:center"></div>
+						<div class="form-group-sm" style="display:flex;align-items:center;gap:6px">
+							<select class="form-control chosen-select disableChangeEvent fail2ban-hour" aria-label="{tmpl_var name='to_txt'}: {tmpl_var name='hour_txt'}"></select> :
+							<select class="form-control chosen-select disableChangeEvent fail2ban-minute" aria-label="{tmpl_var name='to_txt'}: {tmpl_var name='minute_txt'}"></select>
+						</div>
+					</td>
+				</tr>
+			</tfoot>
+		</table>
+	</div>
+	<table class="table" style="margin:0">
 		<tfoot>
 			<tr>
-				<td data-end="from">
-					<div class="fail2ban-calendar"></div>
-					<div class="form-group-sm" style="display:flex;align-items:center;gap:6px">
-						<select class="form-control chosen-select disableChangeEvent fail2ban-hour" aria-label="{tmpl_var name='from_txt'}: {tmpl_var name='hour_txt'}"></select> :
-						<select class="form-control chosen-select disableChangeEvent fail2ban-minute" aria-label="{tmpl_var name='from_txt'}: {tmpl_var name='minute_txt'}"></select>
-					</div>
-				</td>
-				<td data-end="to">
-					<div class="fail2ban-calendar"></div>
-					<div class="form-group-sm" style="display:flex;align-items:center;gap:6px">
-						<select class="form-control chosen-select disableChangeEvent fail2ban-hour" aria-label="{tmpl_var name='to_txt'}: {tmpl_var name='hour_txt'}"></select> :
-						<select class="form-control chosen-select disableChangeEvent fail2ban-minute" aria-label="{tmpl_var name='to_txt'}: {tmpl_var name='minute_txt'}"></select>
-					</div>
-				</td>
-			</tr>
-			<tr>
-				<td colspan="2" class="text-right">
+				<td class="text-right">
 					<button type="button" class="btn btn-default formbutton-default" id="fail2ban_period_clear">{tmpl_var name='clear_txt'}</button>
 					<button type="button" class="btn btn-default formbutton-success" id="fail2ban_period_apply">{tmpl_var name='apply_txt'}</button>
 				</td>
@@ -153,16 +165,21 @@
 		});
 	}
 
+	function place() {
+		//* as wide as both calendars, or as the list when the window is too narrow for them
+		var list = field.closest('.table-wrapper'), start = list.offset().left, width = Math.min(490, list.outerWidth());
+		box.css('width', width).show();
+		//* below the field, but not beyond the list
+		box.offset({ top: field.offset().top + field.outerHeight() + 2, left: Math.max(start, Math.min(field.offset().left, start + list.outerWidth() - width)) });
+	}
+
 	function open() {
 		var now = new Date(), today = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
 		if(!ready) prepare();
 		var from = inputs.from.val(), to = inputs.to.val();
 		period = { from: from || (to || today).substr(0, 10) + ' 00:00', to: to || (from > today ? from.substr(0, 10) : today) + ' 23:59' };
 		fill();
-		box.show();
-		//* below the field, moved to the left when the window is too narrow
-		var left = Math.max(0, Math.min(field.offset().left, $(window).width() - box.outerWidth() - 5));
-		box.offset({ top: field.offset().top + field.outerHeight() + 2, left: left });
+		place();
 	}
 
 	function close(from, to) {
@@ -193,6 +210,7 @@
 		event.preventDefault();
 		close(period.from, period.to);
 	});
+	$(window).off('.fail2banPeriod').on('resize.fail2banPeriod', function() { if(box.is(':visible')) place(); });
 	$(document).off('.fail2banPeriod').on('mousedown.fail2banPeriod', function(event) {
 		if(!$(event.target).closest('#fail2ban_period_box, #fail2ban_period').length) box.hide();
 	}).on('keydown.fail2banPeriod', function(event) {
