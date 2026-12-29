@@ -11,72 +11,47 @@ $app->uses('tpl');
 $app->tpl->newTemplate('form.tpl.htm');
 $app->tpl->setInclude('content_tpl', 'templates/fail2ban_bans.htm');
 
-const FAIL2BAN_MAX_ROWS = 200;
 const FAIL2BAN_STALE_AFTER = 300;
 
 $servers = $ui->servers();
-$msg = '';
+$msg = $ui->message();
 $error = '';
-$refused = null;	//* the addresses to show again, null = all
 
-//* Jobs: ban and unban
+//* The buttons of the rows, the forms are in fail2ban_edit.php
 $do = $ui->input('do');
 if($do != '' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 	$app->auth->csrf_token_check();
 
-	$prefix = ($do == 'ban') ? 'ban_' : (($do == 'unban_ip') ? 'unban_' : 'row_');
-	$server_id = $app->functions->intval($ui->input($prefix.'server'));
-	$jail = ($do == 'unban_ip') ? '*' : (($do == 'ban') ? fail2ban_net::PERMANENT_JAIL : $ui->input('row_jail'));
-
-	if($do == 'unban_all') {
-		$selected = $ui->inputList('unban_all_servers');
-		$count = 0;
-		foreach(in_array(0, $selected, true) ? array(0) : array_unique($selected) as $id) $count += $ui->queue('unban', $id, '*', '*');
-		if($count > 0) $msg = sprintf($wb['unban_all_queued_txt'], $count);
-		else $error = $wb[empty($selected) ? 'error_select_server_txt' : $ui->problem()];
-	} elseif($do == 'clear_jobs') {
+	$server_id = $app->functions->intval($ui->input('row_server'));
+	$jail = $ui->input('row_jail');
+	if($do == 'clear_jobs') {
 		$ui->deleteJobs(array('ban', 'unban'));
 		$msg = $wb['jobs_cleared_txt'];
-	} elseif($do == 'unban_permanent') {
-		$id = $app->functions->intval($ui->input('permanent_server'));
-		$count = $ui->queue('unban', $id, '*', fail2ban_net::PERMANENT_JAIL);
-		if($count > 0) $msg = sprintf($wb['unban_permanent_queued_txt'], $count);
-		else $error = $wb[$ui->problem()];
-	} elseif($server_id != 0 && !isset($servers[$server_id])) {
+	} elseif($do == 'unban' && ($jail == '' || !isset($servers[$server_id]))) {
 		$error = $wb['error_no_server_txt'];
-	} elseif(in_array($do, array('ban', 'unban', 'unban_ip', 'whitelist'), true) && ($do == 'whitelist' || $jail != '')) {
-		$list = ($do == 'ban') ? $ui->addresses($ui->input('ban_ip'), $wb, $error, 16, 32) : $ui->addresses($ui->input($prefix.'ip'), $wb, $error);
-		$count = 0;
-		$done = array();
-		$problems = array();
-		foreach($list as $ip) {
-			$problem = ($do == 'ban') ? $ui->banProblem($ip, $server_id) : '';
-			if($problem == '' && $do == 'whitelist') {
+	} elseif($do == 'unban' || $do == 'whitelist') {
+		foreach($ui->addresses($ui->input('row_ip'), $wb, $error) as $ip) {
+			if($do == 'unban') {
+				$count = $ui->queue('unban', $server_id, $ip, $jail);
+				if($count > 0) $msg = sprintf($wb['unban_queued_txt'], $ip, $count);
+				else $error = $wb[$ui->problem()];
+			} elseif($ui->addWhitelist($ip, 0, '') == 'failed') {
+				$error = $wb['result_failed_txt'];
+			} else {
 				//* the servers lift the ban with the whitelist anyway, the unban job shows the result
-				if($ui->addWhitelist($ip, 0, '') == 'failed') $problem = 'result_failed_txt';
-				else $ui->queue('unban', 0, $ip, '*');
-			} elseif($problem == '') {
-				$jobs = $ui->queue($do == 'ban' ? 'ban' : 'unban', $server_id, $ip, $jail);
-				$count = max($count, $jobs);
-				if($jobs == 0) $problem = $ui->problem();
+				$ui->queue('unban', 0, $ip, '*');
+				$msg = sprintf($wb['whitelist_unban_txt'], $ip);
 			}
-			if($problem == '') $done[] = $ip;
-			else $problems[$problem][] = $ip;
-		}
-		if($done && $do == 'whitelist') $msg = sprintf($wb['whitelist_unban_txt'], implode(', ', $done));
-		elseif($done) $msg = sprintf($wb[$do == 'ban' ? 'ban_queued_txt' : 'unban_queued_txt'], implode(', ', $done), $count);
-		if($problems) {
-			$error = $ui->problemText($problems, $wb, count($list) > 1);
-			$refused = implode(', ', array_merge(...array_values($problems)));
 		}
 	}
 }
 
 //* Reports of the servers
-$search_ip = $ui->input('search_ip');
+$filter = $ui->filter('bans', array('search_ip', 'search_server', 'search_jail'));
+$search_ip = $filter['search_ip'];
 $search_net = $app->fail2ban_net->normalize($search_ip);
-$search_server = $app->functions->intval($ui->input('search_server'));
-$search_jail = $ui->input('search_jail');
+$search_server = $app->functions->intval($filter['search_server']);
+$search_jail = $filter['search_jail'];
 
 $server_names = array();
 $jails_by_server = array(0 => array());
@@ -135,15 +110,21 @@ foreach($servers as $id => $server) {
 if($outdated) $problems[] = array('problem' => $ui->esc(sprintf($wb['outdated_txt'], implode(', ', $outdated), fail2ban_net::VERSION)));
 foreach($jails_by_server as $id => $names) sort($jails_by_server[$id]);
 $jail_names = isset($jails_by_server[$search_server]) ? $jails_by_server[$search_server] : array();
-usort($rows, function($a, $b) { return $b[3] <=> $a[3]; });
 $found = count($rows);
-usort($permanent_rows, function($a, $b) { return $b[3] <=> $a[3]; });
+foreach(array('rows', 'permanent_rows') as $list) {
+	foreach($$list as $key => $row) {
+		${$list}[$key] += array('ip' => $ui->sortIp($row[2]), 'server' => $servers[$row[0]]['name'], 'jail' => $row[1], 'start' => $row[3], 'end' => $row[4] < 0 ? PHP_INT_MAX : $row[4]);
+	}
+}
+$has_permanent = !empty($permanent_rows);
+$rows = $ui->page('bans', 'monitor/fail2ban_bans.php', array('ip', 'server', 'jail', 'start', 'end'), array('start', 'desc'), $rows);
+$permanent_rows = $ui->page('permanent', 'monitor/fail2ban_bans.php', array('ip', 'server', 'start'), array('start', 'desc'), $permanent_rows);
 
 $whitelist = $app->db->queryAllRecords('SELECT server_id, ip FROM ispconfig_fail2ban_manager_whitelist');
 $records = array();
 $permanent = array();
-foreach(array_merge(array_slice($rows, 0, FAIL2BAN_MAX_ROWS), array_slice($permanent_rows, 0, FAIL2BAN_MAX_ROWS)) as $row) {
-	list($id, $jail, $ip, $start, $end) = $row;
+foreach(array_merge($rows, $permanent_rows) as $row) {
+	list($id, $jail, $ip, $start, $end) = array($row[0], $row[1], $row[2], $row[3], $row[4]);
 	$address = $app->fail2ban_net->normalize($ip);
 	$listed = false;
 	foreach($whitelist as $entry) $listed = $listed || ($entry['server_id'] == 0 && $entry['ip'] === $address);
@@ -203,34 +184,15 @@ foreach($server_names as $id => $name) $all_waiting = $all_waiting && $ui->pendi
 $permanent_waiting = true;
 foreach(array_keys($permanent_ready) as $id) $permanent_waiting = $permanent_waiting && $ui->pending($id, '*', fail2ban_net::PERMANENT_JAIL) == 'unban';
 $app->tpl->setVar('all_waiting', $all_waiting ? 1 : 0);
-$app->tpl->setVar('permanent_waiting', $permanent_waiting ? 1 : 0);
 //* a server that has not answered for a while is not worth reloading for
 $fresh = $app->db->queryOneRecord("SELECT COUNT(*) AS number FROM sys_remoteaction WHERE action_state = 'pending' AND action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND tstamp > UNIX_TIMESTAMP() - ?", FAIL2BAN_STALE_AFTER);
 $app->tpl->setVar('refresh', $fresh['number'] > 0 ? bin2hex(random_bytes(4)) : '');
-$app->tpl->setVar('permanent_summary', $ui->esc(sprintf($wb['permanent_summary_txt'], count($permanent), count($permanent_rows))));
-$app->tpl->setVar('permanent_server', $ui->options($all_servers, 0));
-$app->tpl->setVar('confirm_unban_all_permanent', $ui->escJs($wb['confirm_unban_all_permanent_txt']));
+$app->tpl->setVar('can_unban_permanent', $has_permanent && !$permanent_waiting ? 1 : 0);
 $app->tpl->setVar('msg', $ui->esc($msg));
 $app->tpl->setVar('error', nl2br($ui->esc($error)));
-$app->tpl->setVar('summary', $ui->esc(sprintf($wb['summary_txt'], count($records), $found, $total)));
+$app->tpl->setVar('summary', $ui->esc(sprintf($wb['summary_txt'], $found, $total)));
 $app->tpl->setVar('search_ip', $ui->esc($search_ip));
 $app->tpl->setVar('search_server', $ui->options($all_servers, $search_server));
 $app->tpl->setVar('search_jail', $ui->options(array('' => $wb['all_jails_txt']) + (empty($jail_names) ? array() : array_combine($jail_names, $jail_names)), $search_jail));
-//* keep the input of a rejected ban
-$app->tpl->setVar('ban_ip', $error != '' ? $ui->esc($refused !== null && $do == 'ban' ? $refused : $ui->input('ban_ip')) : '');
-$app->tpl->setVar('ban_server', $ui->options($all_servers, $error != '' ? $ui->input('ban_server') : 0));
-$app->tpl->setVar('confirm_ban', $ui->escJs($wb['confirm_ban_txt']));
-//* servers that can not take permanent bans yet
-$no_jail = array();
-foreach($server_names as $id => $name) {
-	if($servers[$id]['data']['status'] == 'ok' && empty($permanent_ready[$id])) $no_jail[] = $name;
-}
-$app->tpl->setVar('no_jail', empty($no_jail) ? '' : $ui->esc(sprintf($wb['no_permanent_jail_txt'], implode(', ', $no_jail))));
-$unban_all_servers = array();
-foreach($server_names as $id => $name) $unban_all_servers[] = array('id' => $id, 'name' => $ui->esc($name));
-$app->tpl->setLoop('unban_all_servers', $unban_all_servers);
-$app->tpl->setVar('confirm_unban_all', $ui->escJs($wb['confirm_unban_all_txt']));
-$app->tpl->setVar('unban_ip', $error != '' ? $ui->esc($refused !== null && $do == 'unban_ip' ? $refused : $ui->input('unban_ip')) : '');
-$app->tpl->setVar('unban_server', $ui->options($all_servers, 0));
 
 $ui->show($wb);

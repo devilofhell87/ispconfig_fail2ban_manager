@@ -12,6 +12,8 @@ class ispconfig_fail2ban_manager_ui {
 	private $infrastructure = null;
 	private $pending = null;
 	private $problem = '';
+	private $limit = null;
+	private $limit_changed = false;
 
 	/** Access check and language file, returns the texts */
 	public function init() {
@@ -277,6 +279,107 @@ class ispconfig_fail2ban_manager_ui {
 	/** The values of a group of checkboxes as list of integers */
 	public function inputList($name) {
 		return (isset($_REQUEST[$name]) && is_array($_REQUEST[$name])) ? array_map('intval', array_filter($_REQUEST[$name], 'is_string')) : array();
+	}
+
+	/** Show a list with a message after a form was saved */
+	public function redirect($list, $msg) {
+		$_SESSION['fail2ban_msg'] = $msg;
+		die('HEADER_REDIRECT:'.$list);
+	}
+
+	/** The message of redirect(), only once */
+	public function message() {
+		$msg = isset($_SESSION['fail2ban_msg']) ? $_SESSION['fail2ban_msg'] : '';
+		unset($_SESSION['fail2ban_msg']);
+		return $msg;
+	}
+
+	/** Rows per page, the same setting as in the other lists of the panel */
+	private function limit() {
+		if($this->limit !== null) return $this->limit;
+		$old = !empty($_SESSION['search']['limit']) ? (int)$_SESSION['search']['limit'] : 15;
+		$new = (int)$this->input('search_limit');
+		$this->limit = $new > 0 ? $new : $old;
+		$this->limit_changed = ($this->limit != $old);
+		if($this->limit_changed) {
+			$_SESSION['search']['limit'] = $this->limit;
+			unset($_SESSION['fail2ban_page']);
+		}
+		return $this->limit;
+	}
+
+	/** True when the page was only sorted or got another number of rows */
+	public function isView() {
+		$this->limit();
+		return $this->limit_changed || $this->input('orderby') != '';
+	}
+
+	/** The search fields above a list, the session keeps them like in the other lists of the panel */
+	public function filter($list, $fields) {
+		$values = isset($_SESSION['fail2ban_filter'][$list]) ? $_SESSION['fail2ban_filter'][$list] : array_fill_keys($fields, '');
+		if($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST[$fields[0]])) {
+			$new = array();
+			foreach($fields as $field) $new[$field] = $this->input($field);
+			if($new !== $values) unset($_SESSION['fail2ban_page'][$list]);
+			$values = $_SESSION['fail2ban_filter'][$list] = $new;
+		}
+		return $values;
+	}
+
+	/**
+	 * One page of a list, sorted by the column that was clicked. $rows = list of arrays with one value to sort by
+	 * for each of the $columns, $sort = column and direction until one is clicked.
+	 * Sets paging_<list>, search_limit and the attributes of the column heads, head_<list>_<column>.
+	 */
+	public function page($list, $file, $columns, $sort, $rows, $params = '') {
+		global $app;
+
+		$limit = $this->limit();
+		if(isset($_SESSION['fail2ban_sort'][$list])) $sort = $_SESSION['fail2ban_sort'][$list];
+		$clicked = strpos($this->input('orderby'), $list.'_') === 0 ? substr($this->input('orderby'), strlen($list) + 1) : '';
+		if(in_array($clicked, $columns, true)) {
+			$sort = $_SESSION['fail2ban_sort'][$list] = array($clicked, $sort == array($clicked, 'asc') ? 'desc' : 'asc');
+		}
+		list($by, $direction) = $sort;
+
+		//* equal rows keep their order
+		$keys = array_keys($rows);
+		usort($keys, function($a, $b) use ($rows, $by, $direction) {
+			$x = $rows[$a][$by];
+			$y = $rows[$b][$by];
+			$order = is_int($x) && is_int($y) ? $x <=> $y : strcasecmp($x, $y);
+			if($direction == 'desc') $order = -$order;
+			return $order != 0 ? $order : $a <=> $b;
+		});
+
+		if($this->input('list') === $list) $_SESSION['fail2ban_page'][$list] = (int)$this->input('page');
+		$last = max(0, (int)ceil(count($rows) / $limit) - 1);
+		$page = isset($_SESSION['fail2ban_page'][$list]) ? max(0, min($last, $_SESSION['fail2ban_page'][$list])) : 0;
+
+		$app->uses('listform');
+		$app->tpl->setVar('paging_'.$list, $app->listform->getPagingHTML(array(
+			'list_file' => $file, 'page_params' => '&list='.$list.$params, 'page' => $page, 'pages' => $last,
+			'show_page_back' => $page > 0 ? 1 : 0, 'last_page' => $page - 1,
+			'show_page_next' => $page < $last ? 1 : 0, 'next_page' => $page + 1)));
+		foreach($columns as $column) {
+			$app->tpl->setVar('head_'.$list.'_'.$column, 'data-column="'.$list.'_'.$column.'"'.($column == $by ? ' data-ordered="'.$direction.'"' : ''));
+		}
+		$options = '';
+		foreach(array(5 => '5', 15 => '15', 25 => '25', 50 => '50', 100 => '100', 999999999 => 'all') as $value => $label) {
+			$options .= '<option value="'.$value.'"'.($value == $limit ? ' selected="selected"' : '').'>'.$label.'</option>';
+		}
+		$app->tpl->setVar('search_limit', '<select name="search_limit" class="search_limit" style="width: 60px;">'.$options.'</select>');
+
+		$result = array();
+		foreach(array_slice($keys, $page * $limit, $limit) as $key) $result[] = $rows[$key];
+		return $result;
+	}
+
+	/** Value to sort addresses by: IPv4, IPv6, then everything else */
+	public function sortIp($ip) {
+		$parts = explode('/', $ip);
+		$binary = @inet_pton($parts[0]);
+		return $binary === false ? 'z'.$ip : sprintf('%02d', strlen($binary)).'-'.bin2hex($binary).'/'.sprintf('%03d', isset($parts[1]) ? $parts[1] : 999);
 	}
 
 	/** Options of a select, $options = array(value => label) */

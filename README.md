@@ -9,12 +9,12 @@ keep one whitelist for every server.
 
 ## What it does
 
-The extension adds four pages to **Monitor > Fail2ban**, visible to administrators only.
+The extension adds four pages to **Monitor > System State (All Servers)**, visible to administrators only.
 
-**Banned addresses**
+**Fail2ban Bans**
 
 - Lists the bans of all servers with address, server, jail, start and end. Filter by address or
-  network, server and jail.
+  network, server and jail, sort by any column. The buttons above the list open the forms to ban and unban.
 - Actions for every ban:
 
   | Action | Effect |
@@ -31,16 +31,16 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 - Shows the result of the latest jobs, with a button to clear this list, and warns when a server stops reporting or its fail2ban is
   not running.
 
-**Whitelist**
+**Fail2ban Whitelist**
 
 - Addresses and networks that are never banned, for all servers or for a single one, with a note.
 
-**Address log**
+**Fail2ban Address Log**
 
 - Searches the fail2ban logs of all servers, or of one, for an address: why and when it was banned and
   unbanned. Works for addresses that are no longer banned and includes rotated log files.
 
-**Updates**
+**Fail2ban Updates**
 
 - Shows the version of the extension on every server and which ones have to be updated.
 - Updates one server or all of them to the latest release, see [Updates](#updates).
@@ -103,11 +103,10 @@ you install it everywhere.
   in the meantime is unbanned at the next run.
 - How a permanent ban blocks an address depends on `banaction_allports` and `action` in your fail2ban
   configuration. By default all ports are blocked.
-- Each server reports at most the newest 10,000 bans per jail, and the page shows up to 200 rows at a
-  time. Use the filter to find others. Unbanning by address also works for bans that are not listed.
+- Each server reports at most the newest 10,000 bans per jail. Unbanning by address also works for bans that are not listed.
 
 - The address log reaches back as far as the log files kept on the server (see `logrotate`), and shows the
-  newest 300 entries per server and 500 in total. It reads plain and `.gz` files. fail2ban has to write to
+  newest 300 entries per server. It reads plain and `.gz` files. fail2ban has to write to
   a log file, not to syslog or the systemd journal.
 - The complete, unfiltered log of a server is in ISPConfig itself: **Monitor > Logfiles > fail2ban-Log**.
 

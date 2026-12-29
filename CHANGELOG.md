@@ -5,12 +5,15 @@
 ### Added
 
 - The button **Check for updates** asks GitHub for the latest release right away.
-- Buttons that remove something look like in the lists of ISPConfig: red with a bin, above their list, and only the
-  bin at the end of a row.
 - A message on the home page of the panel and an email tell administrators about a new version.
+- Lists can be sorted and have pages and a number of rows, like the other lists of the panel. The whitelist has a
+  filter.
 
 ### Changed
 
+- The pages follow the other modules of ISPConfig: buttons above the list open a form of its own, everything that
+  removes something is red with a bin.
+- The menu entries are in **Monitor > System State (All Servers)**, no longer at the end of the menu.
 - The page **Versions** is called **Updates**.
 - Current version, new version and a summary for all servers are at the top of the page.
 - The master comes first in the list and has a star.

@@ -6,8 +6,9 @@
 <tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
 <tmpl_if name="by_hand"><div class="alert alert-warning">{tmpl_var name='by_hand'}</div></tmpl_if>
 
-<p>{tmpl_var name='description'} &nbsp; <button type="button" class="btn btn-default formbutton-default" id="fail2ban_check" onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=check');">{tmpl_var name='check_txt'}</button><tmpl_if name="new_version"> &nbsp; <span class="text-warning"><i class="fa fa-gift" aria-hidden="true"></i> {tmpl_var name='new_version'}</span></tmpl_if><tmpl_if name="no_release"> &nbsp; {tmpl_var name='no_release'}</tmpl_if></p>
+<p>{tmpl_var name='description'} &nbsp; <button type="button" class="btn btn-default formbutton-success" id="fail2ban_check" onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=check');">{tmpl_var name='check_txt'}</button><tmpl_if name="new_version"> &nbsp; <span class="text-warning"><i class="fa fa-gift" aria-hidden="true"></i> {tmpl_var name='new_version'}</span></tmpl_if><tmpl_if name="no_release"> &nbsp; {tmpl_var name='no_release'}</tmpl_if></p>
 <p><span class="text-{tmpl_var name='summary_class'}"><i class="fa {tmpl_var name='summary_icon'}" aria-hidden="true"></i> {tmpl_var name='summary'}</span></p>
+<button type="button" class="btn btn-default formbutton-success" id="fail2ban_update_all"<tmpl_unless name="can_update_any"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=update&server=0', {tmpl_var name='confirm_update_all'});">{tmpl_var name='update_all_txt'}</button>
 
 <div class="table-wrapper marginTop15">
 	<table class="table">
@@ -41,10 +42,6 @@
 		</tbody>
 	</table>
 </div>
-<div class="row form-group">
-	<div class="col-sm-12 text-right"><button type="button" class="btn btn-default formbutton-default" id="fail2ban_update_all"<tmpl_unless name="can_update_any"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=update&server=0', {tmpl_var name='confirm_update_all'});">{tmpl_var name='update_all_txt'}</button></div>
-</div>
-
 {tmpl_var name='fail2ban_script'}
 <tmpl_if name="refresh">
 <script type="text/javascript">

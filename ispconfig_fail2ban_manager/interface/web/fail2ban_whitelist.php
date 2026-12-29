@@ -14,55 +14,53 @@ $app->tpl->setInclude('content_tpl', 'templates/fail2ban_whitelist.htm');
 $server_names = array(0 => $wb['all_servers_txt']);
 foreach($ui->servers() as $id => $server) $server_names[$id] = $server['name'];
 
-$msg = '';
-$error = '';
-$refused = null;	//* the addresses to show again, null = all
-$do = $ui->input('do');
-if($do != '' && $_SERVER['REQUEST_METHOD'] == 'POST') {
+$msg = $ui->message();
+if($ui->input('do') == 'delete' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 	$app->auth->csrf_token_check();
+	$app->db->query('DELETE FROM ispconfig_fail2ban_manager_whitelist WHERE whitelist_id = ?', $app->functions->intval($ui->input('whitelist_id')));
+	$msg = $wb['whitelist_deleted_txt'];
+}
 
-	if($do == 'add') {
-		$server_id = $app->functions->intval($ui->input('new_server'));
-		$list = $ui->addresses($ui->input('new_ip'), $wb, $error);
-		if($error == '' && !isset($server_names[$server_id])) {
-			$error = $wb['error_no_server_txt'];
-		} elseif($error == '') {
-			$done = array();
-			$problems = array();
-			foreach($list as $ip) {
-				$result = $ui->addWhitelist($ip, $server_id, $ui->input('new_note'));
-				if($result == 'added') $done[] = $ip;
-				else $problems[$result == 'exists' ? 'error_exists_txt' : 'result_failed_txt'][] = $ip;
-			}
-			if($done) $msg = sprintf($wb['whitelist_added_txt'], implode(', ', $done));
-			if($problems) {
-				$error = $ui->problemText($problems, $wb, count($list) > 1);
-				$refused = implode(', ', array_merge(...array_values($problems)));
-			}
-		}
-	} elseif($do == 'delete') {
-		$app->db->query('DELETE FROM ispconfig_fail2ban_manager_whitelist WHERE whitelist_id = ?', $app->functions->intval($ui->input('whitelist_id')));
-		$msg = $wb['whitelist_deleted_txt'];
-	}
+$filter = $ui->filter('whitelist', array('search_ip', 'search_server', 'search_note'));
+$search_net = $app->fail2ban_net->normalize($filter['search_ip']);
+$search_server = $app->functions->intval($filter['search_server']);
+
+$rows = array();
+foreach($app->db->queryAllRecords('SELECT * FROM ispconfig_fail2ban_manager_whitelist ORDER BY server_id') as $row) {
+	//* a complete address or network also finds the networks that contain it, anything else is a text search
+	if($filter['search_ip'] != '' && strpos($row['ip'], $filter['search_ip']) === false
+		&& ($search_net === false || !$app->fail2ban_net->overlaps($search_net, $row['ip']))) continue;
+	//* entries for all servers count for each of them
+	if($search_server != 0 && $row['server_id'] != 0 && $row['server_id'] != $search_server) continue;
+	if($filter['search_note'] != '' && mb_stripos($row['note'], $filter['search_note']) === false) continue;
+	$rows[] = array(
+		'id' => (int)$row['whitelist_id'],
+		'address' => $row['ip'],
+		'ip' => $ui->sortIp($row['ip']),
+		'server' => isset($server_names[$row['server_id']]) ? $server_names[$row['server_id']] : '#'.$row['server_id'],
+		'note' => (string)$row['note'],
+		'created' => (int)$row['created'],
+		'created_by' => $row['created_by']
+	);
 }
 
 $records = array();
-foreach($app->db->queryAllRecords('SELECT * FROM ispconfig_fail2ban_manager_whitelist ORDER BY ip, server_id') as $row) {
+foreach($ui->page('whitelist', 'monitor/fail2ban_whitelist.php', array('ip', 'server', 'note', 'created'), array('ip', 'asc'), $rows) as $row) {
 	$records[] = array(
-		'ip' => $ui->esc($row['ip']),
-		'server' => $ui->esc(isset($server_names[$row['server_id']]) ? $server_names[$row['server_id']] : '#'.$row['server_id']),
+		'ip' => $ui->esc($row['address']),
+		'server' => $ui->esc($row['server']),
 		'note' => $ui->esc($row['note']),
 		'created' => $ui->esc(date('Y-m-d', $row['created']).' '.$row['created_by']),
-		'link' => $ui->escJs('monitor/fail2ban_whitelist.php?do=delete&whitelist_id='.(int)$row['whitelist_id']),
-		'confirm' => $ui->escJs(sprintf($wb['confirm_whitelist_delete_txt'], $row['ip']))
+		'link' => $ui->escJs('monitor/fail2ban_whitelist.php?do=delete&whitelist_id='.$row['id']),
+		'confirm' => $ui->escJs(sprintf($wb['confirm_whitelist_delete_txt'], $row['address']))
 	);
 }
 
 $app->tpl->setLoop('records', $records);
 $app->tpl->setVar('msg', $ui->esc($msg));
-$app->tpl->setVar('error', nl2br($ui->esc($error)));
-$app->tpl->setVar('new_ip', $error != '' ? $ui->esc($refused !== null ? $refused : $ui->input('new_ip')) : '');
-$app->tpl->setVar('new_note', $error != '' ? $ui->esc($ui->input('new_note')) : '');
-$app->tpl->setVar('new_server', $ui->options($server_names, $error != '' ? $ui->input('new_server') : 0));
+$app->tpl->setVar('empty', $wb[array_filter($filter) ? 'no_whitelist_found_txt' : 'no_whitelist_txt']);
+$app->tpl->setVar('search_ip', $ui->esc($filter['search_ip']));
+$app->tpl->setVar('search_note', $ui->esc($filter['search_note']));
+$app->tpl->setVar('search_server', $ui->options($server_names, $search_server));
 
 $ui->show($wb);

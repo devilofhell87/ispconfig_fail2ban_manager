@@ -43,7 +43,7 @@ gives the slaves the right to read it.
    of the whitelist are active again within about a minute.
 
 3. When all servers are done, log out of the panel and in again as administrator. The pages are in
-   **Monitor > Fail2ban**.
+   **Monitor > Fail2ban Bans**.
 
 Instead of the package you can use a copy of the repository and run its `install.sh`.
 
@@ -64,7 +64,7 @@ Instead of the package you can use a copy of the repository and run its `install
 
 ## Update
 
-Open **Monitor > Fail2ban > Updates** and press **Update** next to a server, or **Update all**. It takes
+Open **Monitor > Fail2ban Updates** and press **Update** next to a server, or **Update all**. It takes
 about a minute. The servers need access to `github.com` and `release-assets.githubusercontent.com` over HTTPS.
 
 Servers with a version before 1.9.0, or without access to GitHub, are updated by hand: unpack the new
@@ -90,7 +90,7 @@ panel shows no data for a slave and runs no jobs there. Its bans and its whiteli
 
 ### After an ISPConfig update
 
-Check **Monitor > Fail2ban** for warnings. If the pages or the data are missing, run `install.sh` again
+Check **Monitor > Fail2ban Bans** for warnings. If the pages or the data are missing, run `install.sh` again
 on the servers concerned.
 
 ## Uninstall
@@ -116,7 +116,7 @@ grep ispconfig_fail2ban_manager /var/log/ispconfig/ispconfig.log
 | Problem | What to do |
 |---|---|
 | **Updates** says that an update failed | The text names the reason. For a download, check on that server that `curl -sIL https://github.com` answers. For the installation, look at the messages in the log. |
-| No **Fail2ban** entry in the Monitor menu, or **Updates** is missing there | Open another module such as **Sites**, then **Monitor** again: ISPConfig keeps the menu in the session, reloading the page is not enough. The pages are for administrators only. |
+| No **Fail2ban** entries in the Monitor menu, or some are missing there | Open another module such as **Sites**, then **Monitor** again: ISPConfig keeps the menu in the session, reloading the page is not enough. The pages are for administrators only. |
 | "no data" for a server | Install the extension there. If it is installed, check that the ISPConfig cron job of root runs. |
 | "the data is old" | The ISPConfig cron job of that server no longer runs, or it cannot reach the master database. |
 | "fail2ban is not running" | Check the service on that server: `systemctl status fail2ban` |

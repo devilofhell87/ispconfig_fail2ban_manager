@@ -1,27 +1,27 @@
 <div class='page-header'>
 	<h1>{tmpl_var name='whitelist_head_txt'}</h1>
 </div>
-<p>{tmpl_var name='whitelist_desc_txt'}<br />{tmpl_var name='separate_txt'}</p>
+<p>{tmpl_var name='whitelist_desc_txt'}</p>
 
 <tmpl_if name="msg"><div class="alert alert-success">{tmpl_var name='msg'}</div></tmpl_if>
-<tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
+<button type="button" class="btn btn-default formbutton-success" data-load-content="monitor/fail2ban_edit.php?form=whitelist">{tmpl_var name='whitelist_add_txt'}</button>
 
 <div class="table-wrapper marginTop15">
 	<table class="table">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th>{tmpl_var name='ip_net_txt'}</th>
-				<th>{tmpl_var name='server_txt'}</th>
-				<th>{tmpl_var name='note_txt'}</th>
-				<th>{tmpl_var name='created_txt'}</th>
-				<th class="text-right">&nbsp;</th>
+				<th {tmpl_var name='head_whitelist_ip'}>{tmpl_var name='ip_net_txt'}</th>
+				<th {tmpl_var name='head_whitelist_server'}>{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_whitelist_note'}>{tmpl_var name='note_txt'}</th>
+				<th {tmpl_var name='head_whitelist_created'}>{tmpl_var name='created_txt'}</th>
+				<th class="small-col text-right">{tmpl_var name='search_limit'}</th>
 			</tr>
 			<tr>
-				<td><input class="form-control fail2ban-ip" type="text" name="new_ip" data-multiple="1" value="{tmpl_var name='new_ip'}" placeholder="{tmpl_var name='ip_net_txt'}" aria-label="{tmpl_var name='ip_net_txt'}" /></td>
-				<td><select class="form-control" name="new_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='new_server'}</select></td>
-				<td><input class="form-control" type="text" name="new_note" maxlength="255" value="{tmpl_var name='new_note'}" aria-label="{tmpl_var name='note_txt'}" /></td>
+				<td><input class="form-control" type="text" name="search_ip" placeholder="{tmpl_var name='search_ip_txt'}" value="{tmpl_var name='search_ip'}" aria-label="{tmpl_var name='ip_net_txt'}" /></td>
+				<td><select class="form-control" name="search_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='search_server'}</select></td>
+				<td><input class="form-control" type="text" name="search_note" value="{tmpl_var name='search_note'}" aria-label="{tmpl_var name='note_txt'}" /></td>
 				<td>&nbsp;</td>
-				<td class="text-right"><button type="button" class="btn btn-default formbutton-success" id="fail2ban_whitelist_add" onclick="fail2banSubmit('monitor/fail2ban_whitelist.php?do=add', '', 'new_ip');">{tmpl_var name='add_txt'}</button></td>
+				<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" name="Filter" id="Filter" value="1" title="{tmpl_var name='filter_txt'}" data-submit-form="pageForm" data-form-action="monitor/fail2ban_whitelist.php"><span class="icon icon-filter"></span></button></td>
 			</tr>
 		</thead>
 		<tbody>
@@ -36,9 +36,12 @@
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr class="tbl_row_noresults"><td colspan="5">{tmpl_var name='no_whitelist_txt'}</td></tr>
+				<tr class="tbl_row_noresults"><td colspan="5">{tmpl_var name='empty'}</td></tr>
 			</tmpl_if>
 		</tbody>
+		<tfoot>
+			<tr><td colspan="5">{tmpl_var name='paging_whitelist'}</td></tr>
+		</tfoot>
 	</table>
 </div>
 

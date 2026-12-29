@@ -1,0 +1,54 @@
+<div class='page-header'>
+	<h1>{tmpl_var name='title'}</h1>
+</div>
+
+<tmpl_if name="msg"><div class="alert alert-success">{tmpl_var name='msg'}</div></tmpl_if>
+<tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
+<tmpl_if name="no_jail"><div class="alert alert-danger">{tmpl_var name='no_jail'}</div></tmpl_if>
+<tmpl_if name="ban"><div class="alert alert-warning">{tmpl_var name='description'}</div><tmpl_else><p>{tmpl_var name='description'}</p></tmpl_if>
+
+<tmpl_if name="has_ip">
+<div class="form-group">
+	<label for="ip" class="col-sm-3 control-label">{tmpl_var name='ip_nets_txt'}</label>
+	<div class="col-sm-9"><input type="text" name="ip" id="ip" value="{tmpl_var name='ip_value'}" class="form-control fail2ban-ip" data-multiple="1"<tmpl_if name="ban"> data-min-v4="16" data-min-v6="32"</tmpl_if> onkeypress="if(event.which == 13) { event.preventDefault(); event.stopPropagation(); $('#fail2ban_save').trigger('click'); }" /><span class="help-block">{tmpl_var name='separate_txt'}</span></div>
+</div>
+</tmpl_if>
+<tmpl_if name="has_server">
+<div class="form-group">
+	<label for="server" class="col-sm-3 control-label">{tmpl_var name='server_txt'}</label>
+	<div class="col-sm-9"><select name="server" id="server" class="form-control">{tmpl_var name='server_options'}</select></div>
+</div>
+</tmpl_if>
+<tmpl_if name="has_servers">
+<div class="form-group">
+	<label class="col-sm-3 control-label">{tmpl_var name='server_txt'}</label>
+	<div class="col-sm-9">
+		<div><label class="checkbox-inline"><input type="checkbox" name="servers[]" value="0"<tmpl_if name="all_checked"> checked="checked"</tmpl_if> /> {tmpl_var name='all_servers_txt'}</label></div>
+		<tmpl_if name="servers"><tmpl_loop name="servers"><div><label class="checkbox-inline"><input type="checkbox" name="servers[]" value="{tmpl_var name='id'}"<tmpl_if name="checked"> checked="checked"</tmpl_if> /> {tmpl_var name='name'}</label></div></tmpl_loop></tmpl_if>
+	</div>
+</div>
+</tmpl_if>
+<tmpl_if name="has_note">
+<div class="form-group">
+	<label for="note" class="col-sm-3 control-label">{tmpl_var name='note_txt'}</label>
+	<div class="col-sm-9"><input type="text" name="note" id="note" value="{tmpl_var name='note_value'}" maxlength="255" class="form-control" /></div>
+</div>
+</tmpl_if>
+
+<div class="clear"><div class="right">
+	<button class="btn btn-default <tmpl_if name="removes">formbutton-danger<tmpl_else>formbutton-success</tmpl_if>" type="button" id="fail2ban_save" data-submit-form="pageForm" data-form-action="monitor/fail2ban_edit.php" onclick="event.stopPropagation(); fail2banSubmit({tmpl_var name='link_save'}, {tmpl_var name='confirm'}, {tmpl_var name='check_field'});"><tmpl_if name="removes"><span class="icon icon-delete"></span> </tmpl_if>{tmpl_var name='button'}</button>
+	<button class="btn btn-default formbutton-default" type="button" data-load-content="{tmpl_var name='list'}">{tmpl_var name='cancel_txt'}</button>
+</div></div>
+
+<!-- the theme shows the button row of a form by data-submit-form, the script submits after its checks -->
+{tmpl_var name='fail2ban_script'}
+<tmpl_if name="has_servers">
+<script type="text/javascript">
+	//* "All servers" ticks every server and follows their state
+	$('input[name="servers[]"]').on('change', function() {
+		var all = $('input[name="servers[]"][value="0"]'), servers = $('input[name="servers[]"]').not(all);
+		if(this.value == '0') servers.prop('checked', this.checked);
+		else all.prop('checked', servers.not(':checked').length == 0);
+	});
+</script>
+</tmpl_if>
