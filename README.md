@@ -9,7 +9,7 @@ keep one whitelist for every server.
 
 ## What it does
 
-The extension adds four pages to **Monitor > Fail2ban**, visible to administrators only.
+The extension adds five pages to **Monitor > Fail2ban**, visible to administrators only.
 
 **Banned addresses**
 
@@ -101,7 +101,7 @@ job is still waiting, and the bin of a ban is disabled while an unban is waiting
 - ISPConfig 3.4 or newer on the master and the slaves (tested with 3.4.1)
 - fail2ban 1.x on the servers to manage (tested with 1.1.0)
 
-So far it has been tested in a simulated multi-server setup. Try it on the master and one slave before
+It runs on a real multi-server setup, but it is still young. Try it on the master and one slave before
 you install it everywhere.
 
 ## Limits
