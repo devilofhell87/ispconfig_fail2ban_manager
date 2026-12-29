@@ -86,7 +86,6 @@ $rows = array();
 $permanent_rows = array();
 $permanent_ready = array();
 $has_permanent = false;
-$total = 0;
 $date_format = $app->lng('conf_format_datetime');
 if($date_format == 'conf_format_datetime') $date_format = 'Y-m-d H:i';
 
@@ -116,7 +115,6 @@ foreach($servers as $id => $server) {
 			}
 		} else {
 			$jails_by_server[$id][] = $jail['name'];
-			$total += $jail['total'];
 		}
 		if($jail['name'] !== fail2ban_net::PERMANENT_JAIL && !in_array($jail['name'], $jails_by_server[0], true)) $jails_by_server[0][] = $jail['name'];
 		if(!empty($jail['unreadable'])) $problems[] = array('problem' => $ui->esc(sprintf($wb['status_unreadable_txt'], $server['name'], $ui->jailLabel($jail['name'], $wb))));
@@ -157,7 +155,6 @@ $group = function($bans) use ($app, $ui, $servers) {
 };
 $rows = $group($rows);
 $permanent_rows = $group($permanent_rows);
-$found = count($rows);
 $rows = $ui->page('bans', 'monitor/fail2ban_bans.php', array('ip', 'server', 'jail', 'start', 'end'), array('start', 'desc'), $rows);
 $permanent_rows = $ui->page('permanent', 'monitor/fail2ban_bans.php', array('ip', 'server', 'start'), array('start', 'desc'), $permanent_rows);
 
@@ -253,7 +250,6 @@ $app->tpl->setVar('refresh', $fresh['number'] > 0 ? bin2hex(random_bytes(4)) : '
 $app->tpl->setVar('can_unban_permanent', $has_permanent && !$permanent_waiting ? 1 : 0);
 $app->tpl->setVar('msg', $ui->esc($msg));
 $app->tpl->setVar('error', nl2br($ui->esc($error)));
-$app->tpl->setVar('summary', $ui->esc(sprintf($wb['summary_txt'], $found, $total)));
 $app->tpl->setVar('search_ip', $ui->esc($search_ip));
 $app->tpl->setVar('search_permanent_ip', $ui->esc($permanent_filter['search_permanent_ip']));
 $app->tpl->setVar('search_permanent_server', $ui->options($all_servers, $permanent_server));
