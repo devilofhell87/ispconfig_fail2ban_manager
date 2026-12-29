@@ -27,6 +27,22 @@ if($do != '' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 	if($do == 'clear_jobs') {
 		$ui->deleteJobs(array('ban', 'unban'));
 		$msg = $wb['jobs_cleared_txt'];
+	} elseif($do == 'unban_selected') {
+		//* server|address|jail of every ticked row
+		$selected = $ui->selected($ui->input('table') == 'permanent' ? 'permanent_rows' : 'bans_rows');
+		$count = 0;
+		$problem = '';
+		foreach(count($selected) > $ui::MAX_ADDRESSES ? array() : $selected as $row) {
+			$row = explode('|', $row, 3);
+			$ip = $app->fail2ban_net->normalize(isset($row[1]) ? $row[1] : '');
+			if(count($row) < 3 || $ip === false || !isset($servers[(int)$row[0]]) || $row[2] == '' || $row[2] == '*') continue;
+			$jobs = $ui->queue('unban', (int)$row[0], $ip, $row[2]);
+			$count += $jobs;
+			if($jobs == 0) $problem = $wb[$ui->problem()];
+		}
+		if($count > 0) $msg = sprintf($wb['unban_selected_queued_txt'], $count);
+		elseif(count($selected) > $ui::MAX_ADDRESSES) $error = sprintf($wb['error_too_many_txt'], $ui::MAX_ADDRESSES);
+		else $error = $problem != '' ? $problem : $wb['error_select_ban_txt'];
 	} elseif($do == 'unban' && ($jail == '' || !isset($servers[$server_id]))) {
 		$error = $wb['error_no_server_txt'];
 	} elseif($do == 'unban' || $do == 'whitelist') {
@@ -132,6 +148,7 @@ foreach(array_merge($rows, $permanent_rows) as $row) {
 	$is_permanent = ($jail === fail2ban_net::PERMANENT_JAIL);
 	$record = array(
 		'ip' => $ui->esc($ip),
+		'row' => $ui->esc($id.'|'.$ip.'|'.$jail),
 		'server' => $ui->esc($servers[$id]['name']),
 		'jail' => $ui->esc($jail),
 		'start' => $start > 0 ? date($date_format, $start) : '-',
@@ -185,6 +202,9 @@ $all_servers = array(0 => $wb['all_servers_txt']) + $server_names;
 $app->tpl->setLoop('problems', $problems);
 $app->tpl->setLoop('records', $records);
 $app->tpl->setLoop('jobs', $jobs);
+$app->tpl->setVar('confirm_unban_selected', $ui->esc($wb['confirm_unban_selected_txt']));
+$app->tpl->setVar('max_selected', $ui::MAX_ADDRESSES);
+$app->tpl->setVar('too_many', $ui->esc(sprintf($wb['error_too_many_txt'], $ui::MAX_ADDRESSES)));
 $app->tpl->setVar('confirm_clear_jobs', $ui->escJs($wb['confirm_clear_jobs_txt']));
 $app->tpl->setLoop('permanent', $permanent);
 //* the buttons for all bans are off while their job waits on every server

@@ -8,6 +8,7 @@
   and the search in the logs.
 - **Permanent bans, Latest jobs and Updates:** also with a number of rows, pages and sorting. Updates has a filter for
   the server.
+- Tick bans in the list and lift them together with **Unban selected**. It replaces the form **Unban addresses**.
 - The page **Address log** is called **Activity**. Its table says which address and which servers it is waiting for.
 
 ## 1.10.0 - 2026-12-29

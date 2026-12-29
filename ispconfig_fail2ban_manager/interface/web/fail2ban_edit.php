@@ -17,7 +17,6 @@ $app->tpl->setInclude('content_tpl', 'templates/fail2ban_edit.htm');
 //* title, description, button, question, fields and the list it belongs to
 $forms = array(
 	'ban' => array('ban_head_txt', 'ban_desc_txt', 'ban_txt', 'confirm_ban_txt', array('ip', 'server'), 'bans'),
-	'unban' => array('unban_ip_head_txt', 'unban_ip_desc_txt', 'unban_txt', '', array('ip', 'server'), 'bans'),
 	'unban_all' => array('unban_all_txt', 'unban_all_desc_txt', 'unban_all_txt', 'confirm_unban_all_txt', array('servers'), 'bans'),
 	'unban_permanent' => array('unban_permanent_txt', 'unban_permanent_desc_txt', 'unban_permanent_txt', 'confirm_unban_all_permanent_txt', array('servers'), 'bans'),
 	'whitelist' => array('whitelist_add_txt', 'whitelist_desc_txt', 'add_txt', '', array('ip', 'server', 'note'), 'whitelist')

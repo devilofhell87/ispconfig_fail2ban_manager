@@ -23,7 +23,7 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
   | Whitelist | Lifts all its bans and adds the address to the whitelist of all servers |
   | Log | Shows the log entries of the address on all servers |
 
-- Unban one or more addresses or networks by hand in all jails, on one server or on all of them.
+- **Unban selected:** tick the bans in the list, or all of the page, and lift them together, up to 100 at a time.
 - **Unban all:** lift the bans on the servers you select, or on all of them. Permanent bans stay.
 - **Ban addresses permanently**, or networks, on one server or on all of them. The ban survives
   restarts and stays until you remove it by hand. Permanent bans have a list of their own, with a button
@@ -103,7 +103,7 @@ you install it everywhere.
   in the meantime is unbanned at the next run.
 - How a permanent ban blocks an address depends on `banaction_allports` and `action` in your fail2ban
   configuration. By default all ports are blocked.
-- Each server reports at most the newest 10,000 bans per jail. Unbanning by address also works for bans that are not listed.
+- Each server reports at most the newest 10,000 bans per jail.
 
 - The page Activity reaches back as far as the log files kept on the server (see `logrotate`), and shows the
   newest 300 entries per server. It reads plain and `.gz` files. fail2ban has to write to

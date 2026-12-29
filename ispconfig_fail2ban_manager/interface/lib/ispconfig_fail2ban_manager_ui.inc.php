@@ -395,6 +395,11 @@ class ispconfig_fail2ban_manager_ui {
 		return $binary === false ? 'z'.$ip : sprintf('%02d', strlen($binary)).'-'.bin2hex($binary).'/'.sprintf('%03d', isset($parts[1]) ? $parts[1] : 999);
 	}
 
+	/** The values of the ticked rows of a list */
+	public function selected($name) {
+		return (isset($_POST[$name]) && is_array($_POST[$name])) ? array_values(array_unique(array_filter($_POST[$name], 'is_string'))) : array();
+	}
+
 	/** Options of a select, $options = array(value => label) */
 	public function options($options, $selected) {
 		$html = '';
