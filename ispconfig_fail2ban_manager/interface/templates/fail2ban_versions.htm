@@ -65,6 +65,7 @@
 			</div>
 			<div id="fail2ban_changelog_text" style="padding:5px 20px 15px;max-height:65vh;overflow-y:auto"></div>
 			<div class="modal-footer">
+				<button type="button" class="btn btn-default formbutton-default" id="fail2ban_changelog_all" disabled="disabled">{tmpl_var name='changelog_all_txt'}</button>
 				<button type="button" class="btn btn-default formbutton-default" data-dismiss="modal">{tmpl_var name='close_txt'}</button>
 			</div>
 		</div>
@@ -74,16 +75,22 @@
 (function() {
 	//* outside of the page, or its backdrop covers it. One of an earlier visit is removed.
 	$('body > #fail2ban_changelog').remove();
-	var popup = $('#fail2ban_changelog').appendTo('body'), text = $('#fail2ban_changelog_text'), loaded = false;
+	var popup = $('#fail2ban_changelog').appendTo('body'), text = $('#fail2ban_changelog_text'), more = $('#fail2ban_changelog_all'), loaded = null;
+	//* the button changes between the latest and all versions
+	var show = function(all) {
+		text.html(all ? loaded.all : loaded.html).scrollTop(0);
+		more.data('all', all).text(all ? {tmpl_var name='changelog_latest'} : {tmpl_var name='changelog_all'}).prop('disabled', false);
+	};
+	more.on('click', function() { show(!more.data('all')); });
 	$('#fail2ban_changelog_button').on('click', function() {
 		popup.modal('show');
-		if(loaded) return;
+		if(loaded) return show(false);
 		text.html('<p class="marginTop15"><i class="fa fa-cog fa-spin" aria-hidden="true"></i></p>');
 		var failed = function() { text.empty().append($('<p class="marginTop15 text-danger">').text({tmpl_var name='changelog_error'})); };
 		$.ajax({ url: 'monitor/fail2ban_versions.php?show=changelog', dataType: 'json', cache: false }).done(function(data) {
 			if(!data || !data.html) return failed();
-			loaded = true;
-			text.html(data.html);
+			loaded = data;
+			show(false);
 		}).fail(failed);
 	});
 })();

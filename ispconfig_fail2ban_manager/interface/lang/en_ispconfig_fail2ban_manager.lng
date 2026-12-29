@@ -158,3 +158,5 @@ $wb['apply_txt'] = 'Apply';
 $wb['changelog_txt'] = 'Changelog';
 $wb['close_txt'] = 'Close';
 $wb['error_changelog_txt'] = 'The changelog could not be read from GitHub. Check that the server of the panel can reach github.com and raw.githubusercontent.com.';
+$wb['changelog_all_txt'] = 'All versions';
+$wb['changelog_latest_txt'] = 'Latest version';

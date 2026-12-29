@@ -158,3 +158,5 @@ $wb['apply_txt'] = 'Applica';
 $wb['changelog_txt'] = 'Changelog';
 $wb['close_txt'] = 'Chiudi';
 $wb['error_changelog_txt'] = 'Impossibile leggere il changelog da GitHub. Verificare che il server del pannello raggiunga github.com e raw.githubusercontent.com.';
+$wb['changelog_all_txt'] = 'Tutte le versioni';
+$wb['changelog_latest_txt'] = 'Ultima versione';
