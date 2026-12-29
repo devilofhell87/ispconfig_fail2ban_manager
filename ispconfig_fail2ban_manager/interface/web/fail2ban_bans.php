@@ -188,6 +188,8 @@ foreach(array('bans' => $rows, 'permanent' => $permanent_rows) as $list => $list
 			//* fail2ban can also ban user names or sessions, these are only shown
 			'can_unban' => $row['address'] !== false ? 1 : 0,
 			'waiting' => $waiting ? 1 : 0,
+			//* the button Whitelist was pressed, the servers have not lifted the bans yet
+			'whitelisting' => $listed && $waiting ? 1 : 0,
 			'can_whitelist' => $listed ? 0 : 1,
 			'link_whitelist' => $ui->escJs('monitor/fail2ban_bans.php?do=whitelist&row_ip='.rawurlencode($ip)),
 			'link_log' => $ui->logLink($ip),

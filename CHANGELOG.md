@@ -5,7 +5,7 @@
 ### Changed
 
 - Everything that waits shows the turning cog of ISPConfig: the pressed button, and until the servers are done also
-  the buttons for bans, the bin of a ban, the latest jobs, updates and the search in the logs.
+  the buttons for bans, the bin and **Whitelist** of a row, the latest jobs, updates and the search in the logs.
 - **Permanent bans, Latest jobs and Updates:** also with a number of rows, pages and sorting. Updates has a filter for
   the server.
 - **Banned addresses** and **Permanent bans** show every address in one row, with all its servers and jails. The bin
