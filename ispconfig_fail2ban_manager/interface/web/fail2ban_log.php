@@ -87,7 +87,7 @@ foreach($servers as $id => $server) {
 $app->tpl->setLoop('notices', $notices);
 $app->tpl->setLoop('records', $records);
 $app->tpl->setVar('error', $ui->esc($error));
-$app->tpl->setVar('waiting', empty($waiting) ? '' : $ui->esc(sprintf($wb['log_waiting_txt'], implode(', ', $waiting))));
+$app->tpl->setVar('waiting', empty($waiting) ? '' : $ui->esc(sprintf($wb['log_waiting_txt'], $log_ip, implode(', ', $waiting))));
 $app->tpl->setVar('search', $search);
 //* "nothing found" only once every server has answered
 $app->tpl->setVar('empty', $wb[($result_head != '' && empty($waiting)) ? 'log_none_txt' : 'log_none_yet_txt']);
