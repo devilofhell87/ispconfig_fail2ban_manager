@@ -156,17 +156,14 @@ class ispconfig_fail2ban_manager_ui {
 
 	/** The buttons of the page with the bans that have waiting jobs: name => true or false */
 	public function running() {
-		$running = array('ban' => false, 'unban_bans' => false, 'unban_permanent' => false, 'unban_all' => false, 'unban_all_permanent' => false);
+		$running = array('ban' => false, 'unban_all' => false, 'unban_all_permanent' => false);
 		//* fills the list of the waiting jobs
 		$this->pending(0, '*', '*');
 		foreach($this->pending as $jobs) {
 			foreach($jobs as $job) {
 				$permanent = $job[2] === fail2ban_net::PERMANENT_JAIL;
 				if($job[0] == 'ban') $running['ban'] = true;
-				//* from the button Whitelist of a row, which has a cog of its own
-				elseif($job[1] !== '*' && $job[2] === '*') continue;
 				elseif($job[1] === '*') $running[$permanent ? 'unban_all_permanent' : 'unban_all'] = true;
-				else $running[$permanent ? 'unban_permanent' : 'unban_bans'] = true;
 			}
 		}
 		return $running;
@@ -420,11 +417,6 @@ class ispconfig_fail2ban_manager_ui {
 		$more = count($names) > 3 ? count($names) - 2 : 0;
 		if($more > 0) $names = array_slice($names, 0, 2);
 		return implode('<br />', array_map(array($this, 'esc'), $names)).($more > 0 ? '<br />+'.$more : '');
-	}
-
-	/** The values of the ticked rows of a list */
-	public function selected($name) {
-		return (isset($_POST[$name]) && is_array($_POST[$name])) ? array_values(array_unique(array_filter($_POST[$name], 'is_string'))) : array();
 	}
 
 	/** Options of a select, $options = array(value => label) */

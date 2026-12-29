@@ -25,30 +25,21 @@ if($do != '' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 	if($do == 'clear_jobs') {
 		$ui->deleteJobs(array('ban', 'unban'));
 		$msg = $wb['jobs_cleared_txt'];
-	} elseif($do == 'unban' || $do == 'unban_selected') {
-		//* the bin of a row or all ticked rows, each one is [address, [[server, jail], ...]]
-		$selected = $do == 'unban' ? array($ui->input('row')) : $ui->selected($ui->input('table') == 'permanent' ? 'permanent_rows' : 'bans_rows');
-		$done = array();
+	} elseif($do == 'unban') {
+		//* the bans of a row: [address, [[server, jail], ...]]
+		$row = json_decode($ui->input('row'), true);
+		$ip = $app->fail2ban_net->normalize(isset($row[0]) ? $row[0] : '');
 		$on_servers = array();
-		$problem = '';
-		foreach(count($selected) > $ui::MAX_ADDRESSES ? array() : $selected as $row) {
-			$row = json_decode($row, true);
-			$ip = $app->fail2ban_net->normalize(isset($row[0]) ? $row[0] : '');
-			if($ip === false || !isset($row[1]) || !is_array($row[1])) continue;
-			foreach($row[1] as $ban) {
-				if(!isset($ban[0], $ban[1]) || !is_int($ban[0]) || !is_string($ban[1]) || !isset($servers[$ban[0]]) || $ban[1] == '' || $ban[1] == '*') continue;
-				if($ui->queue('unban', $ban[0], $ip, $ban[1]) > 0) {
-					$done[$ip] = true;
-					$on_servers[$ban[0]] = true;
-				} else {
-					$problem = $wb[$ui->problem()];
-				}
-			}
+		$error = $wb['error_no_server_txt'];
+		foreach($ip !== false && isset($row[1]) && is_array($row[1]) ? $row[1] : array() as $ban) {
+			if(!isset($ban[0], $ban[1]) || !is_int($ban[0]) || !is_string($ban[1]) || !isset($servers[$ban[0]]) || $ban[1] == '' || $ban[1] == '*') continue;
+			if($ui->queue('unban', $ban[0], $ip, $ban[1]) > 0) $on_servers[$ban[0]] = true;
+			else $error = $wb[$ui->problem()];
 		}
-		if(count($done) == 1) $msg = sprintf($wb['unban_queued_txt'], key($done), count($on_servers));
-		elseif($done) $msg = sprintf($wb['unban_selected_queued_txt'], count($done), count($on_servers));
-		elseif(count($selected) > $ui::MAX_ADDRESSES) $error = sprintf($wb['error_too_many_txt'], $ui::MAX_ADDRESSES);
-		else $error = $problem != '' ? $problem : $wb['error_select_ban_txt'];
+		if($on_servers) {
+			$msg = sprintf($wb['unban_queued_txt'], $ip, count($on_servers));
+			$error = '';
+		}
 	} elseif($do == 'whitelist') {
 		foreach($ui->addresses($ui->input('row_ip'), $wb, $error) as $ip) {
 			if($ui->addWhitelist($ip, 0, '') == 'failed') {
@@ -231,9 +222,6 @@ $all_servers = array(0 => $wb['all_servers_txt']) + $server_names;
 $app->tpl->setLoop('problems', $problems);
 $app->tpl->setLoop('records', $lists['bans']);
 $app->tpl->setLoop('jobs', $jobs);
-$app->tpl->setVar('confirm_unban_selected', $ui->esc($wb['confirm_unban_selected_txt']));
-$app->tpl->setVar('max_selected', $ui::MAX_ADDRESSES);
-$app->tpl->setVar('too_many', $ui->esc(sprintf($wb['error_too_many_txt'], $ui::MAX_ADDRESSES)));
 $app->tpl->setVar('confirm_clear_jobs', $ui->escJs($wb['confirm_clear_jobs_txt']));
 $app->tpl->setLoop('permanent', $lists['permanent']);
 //* the buttons for all bans are off while their job waits on every server

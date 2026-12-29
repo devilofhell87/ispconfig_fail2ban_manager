@@ -23,7 +23,6 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
   | Shield | Whitelist: lifts all its bans and adds the address to the whitelist of all servers |
   | Clock | Activity: shows the log entries of the address on all servers |
 
-- **Unban selected:** tick the addresses in the list, or all of the page, and unban them together, up to 100 at a time.
 - **Unban all:** lift the bans on the servers you select, or on all of them. Permanent bans stay.
 - **Permanent bans:** **Add new address** bans addresses or networks on one server or on all of them. The ban survives
   restarts and stays until you remove it by hand. They have a list of their own, with a button

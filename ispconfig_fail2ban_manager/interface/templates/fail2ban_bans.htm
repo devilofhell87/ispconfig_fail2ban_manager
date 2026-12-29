@@ -6,22 +6,19 @@
 <tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
 <tmpl_if name="problems"><tmpl_loop name="problems"><div class="alert alert-warning">{tmpl_var name='problem'}</div></tmpl_loop></tmpl_if>
 
-<button type="button" class="btn btn-default formbutton-danger fail2ban-selected" data-table="bans" disabled="disabled"><tmpl_if name="unban_bans_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_selected_txt'}</button>
 <button type="button" class="btn btn-default formbutton-danger"<tmpl_if name="all_waiting"> disabled="disabled" title="{tmpl_var name='result_pending_txt'}"</tmpl_if> data-load-content="monitor/fail2ban_edit.php?form=unban_all"><tmpl_if name="unban_all_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_all_txt'}</button>
 <div class="table-wrapper marginTop15">
 	<table class="table">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th style="width:5%"><input type="checkbox" class="fail2ban-all" data-table="bans" title="{tmpl_var name='select_all_txt'}" aria-label="{tmpl_var name='select_all_txt'}" /></th>
-				<th {tmpl_var name='head_bans_ip'} style="width:15.4%">{tmpl_var name='ip_txt'}</th>
-				<th {tmpl_var name='head_bans_server'} style="width:19%">{tmpl_var name='server_txt'}</th>
-				<th {tmpl_var name='head_bans_jail'} style="width:13%">{tmpl_var name='jail_txt'}</th>
+				<th {tmpl_var name='head_bans_ip'} style="width:17.4%">{tmpl_var name='ip_txt'}</th>
+				<th {tmpl_var name='head_bans_server'} style="width:21%">{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_bans_jail'} style="width:14%">{tmpl_var name='jail_txt'}</th>
 				<th {tmpl_var name='head_bans_start'} style="width:15.8%">{tmpl_var name='start_txt'}</th>
 				<th {tmpl_var name='head_bans_end'} style="width:15.8%">{tmpl_var name='end_txt'}</th>
 				<th class="text-right" style="width:16%">{tmpl_var name='limit_bans'}</th>
 			</tr>
 			<tr>
-				<td>&nbsp;</td>
 				<td><input class="form-control" type="text" name="search_ip" placeholder="{tmpl_var name='search_ip_txt'}" value="{tmpl_var name='search_ip'}" aria-label="{tmpl_var name='ip_txt'}" /></td>
 				<td><select class="form-control" name="search_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='search_server'}</select></td>
 				<td><select class="form-control" name="search_jail" aria-label="{tmpl_var name='jail_txt'}">{tmpl_var name='search_jail'}</select></td>
@@ -34,7 +31,6 @@
 			<tmpl_if name="records">
 			<tmpl_loop name="records">
 				<tr>
-					<td><tmpl_if name="can_unban"><input type="checkbox" name="bans_rows[]" value="{tmpl_var name='row'}" aria-label="{tmpl_var name='ip'}"<tmpl_if name="waiting"> disabled="disabled"</tmpl_if> /></tmpl_if></td>
 					<td style="white-space:normal;overflow-wrap:anywhere">{tmpl_var name='ip'}</td>
 					<td title="{tmpl_var name='places'}">{tmpl_var name='server'}</td>
 					<td title="{tmpl_var name='places'}">{tmpl_var name='jail'}</td>
@@ -43,16 +39,16 @@
 					<td class="text-right" style="white-space:nowrap"><tmpl_if name="can_unban">
 						<tmpl_if name="can_whitelist"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='whitelist_title_txt'}" aria-label="{tmpl_var name='whitelist_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_whitelist'}, {tmpl_var name='confirm_whitelist'});"><i class="bi bi-shield-check" aria-hidden="true"></i></button><tmpl_else><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="<tmpl_if name="whitelisting">{tmpl_var name='result_pending_txt'}<tmpl_else>{tmpl_var name='whitelisted_txt'}</tmpl_if>" aria-label="<tmpl_if name="whitelisting">{tmpl_var name='result_pending_txt'}<tmpl_else>{tmpl_var name='whitelisted_txt'}</tmpl_if>" disabled="disabled"><tmpl_if name="whitelisting"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><i class="bi bi-shield-check" aria-hidden="true"></i></tmpl_if></button></tmpl_if>
 						<button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" aria-label="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});"><i class="bi bi-clock-history" aria-hidden="true"></i></button>
-						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><tmpl_if name="whitelisting"><span class="icon icon-delete"></span><tmpl_else><i class="fa fa-cog fa-spin" aria-hidden="true"></i></tmpl_if></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="$('#fail2ban_row').val($(this).closest('tr').find('input[type=checkbox]').val()); fail2banSubmit('monitor/fail2ban_bans.php?do=unban', {tmpl_var name='confirm_unban'});"><span class="icon icon-delete"></span></button></tmpl_if>
+						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><tmpl_if name="whitelisting"><span class="icon icon-delete"></span><tmpl_else><i class="fa fa-cog fa-spin" aria-hidden="true"></i></tmpl_if></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" data-row="{tmpl_var name='row'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="$('#fail2ban_row').val($(this).attr('data-row')); fail2banSubmit('monitor/fail2ban_bans.php?do=unban', {tmpl_var name='confirm_unban'});"><span class="icon icon-delete"></span></button></tmpl_if>
 					</tmpl_if></td>
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr class="tbl_row_noresults"><td colspan="7">{tmpl_var name='no_bans_txt'}</td></tr>
+				<tr class="tbl_row_noresults"><td colspan="6">{tmpl_var name='no_bans_txt'}</td></tr>
 			</tmpl_if>
 		</tbody>
 		<tfoot>
-			<tr><td colspan="7">{tmpl_var name='paging_bans'}</td></tr>
+			<tr><td colspan="6">{tmpl_var name='paging_bans'}</td></tr>
 		</tfoot>
 	</table>
 </div>
@@ -61,20 +57,17 @@
 
 <h3 class="marginTop15">{tmpl_var name='permanent_head_txt'}</h3>
 <button type="button" class="btn btn-default formbutton-success" data-load-content="monitor/fail2ban_edit.php?form=ban"><tmpl_if name="ban_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i> </tmpl_if>{tmpl_var name='ban_new_txt'}</button>
-<button type="button" class="btn btn-default formbutton-danger fail2ban-selected" data-table="permanent" disabled="disabled"><tmpl_if name="unban_permanent_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_selected_txt'}</button>
 <button type="button" class="btn btn-default formbutton-danger"<tmpl_unless name="can_unban_permanent"> disabled="disabled"</tmpl_unless> data-load-content="monitor/fail2ban_edit.php?form=unban_permanent"><tmpl_if name="unban_all_permanent_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_permanent_txt'}</button>
 <div class="table-wrapper marginTop15">
 	<table class="table" id="fail2ban_permanent">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th style="width:5%"><input type="checkbox" class="fail2ban-all" data-table="permanent" title="{tmpl_var name='select_all_txt'}" aria-label="{tmpl_var name='select_all_txt'}" /></th>
-				<th {tmpl_var name='head_permanent_ip'} style="width:29%">{tmpl_var name='ip_txt'}</th>
-				<th {tmpl_var name='head_permanent_server'} style="width:30%">{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_permanent_ip'} style="width:32%">{tmpl_var name='ip_txt'}</th>
+				<th {tmpl_var name='head_permanent_server'} style="width:32%">{tmpl_var name='server_txt'}</th>
 				<th {tmpl_var name='head_permanent_start'} style="width:20%">{tmpl_var name='start_txt'}</th>
 				<th class="text-right" style="width:16%">{tmpl_var name='limit_permanent'}</th>
 			</tr>
 			<tr>
-				<td>&nbsp;</td>
 				<td><input class="form-control" type="text" name="search_permanent_ip" placeholder="{tmpl_var name='search_ip_txt'}" value="{tmpl_var name='search_permanent_ip'}" aria-label="{tmpl_var name='ip_txt'}" /></td>
 				<td><select class="form-control" name="search_permanent_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='search_permanent_server'}</select></td>
 				<td>&nbsp;</td>
@@ -85,61 +78,34 @@
 			<tmpl_if name="permanent">
 			<tmpl_loop name="permanent">
 				<tr>
-					<td><tmpl_if name="can_unban"><input type="checkbox" name="permanent_rows[]" value="{tmpl_var name='row'}" aria-label="{tmpl_var name='ip'}"<tmpl_if name="waiting"> disabled="disabled"</tmpl_if> /></tmpl_if></td>
 					<td style="white-space:normal;overflow-wrap:anywhere">{tmpl_var name='ip'}</td>
 					<td title="{tmpl_var name='places'}">{tmpl_var name='server'}</td>
 					<td>{tmpl_var name='start'}</td>
 					<td class="text-right" style="white-space:nowrap"><tmpl_if name="can_unban">
 						<tmpl_if name="can_whitelist"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='whitelist_title_txt'}" aria-label="{tmpl_var name='whitelist_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_whitelist'}, {tmpl_var name='confirm_whitelist'});"><i class="bi bi-shield-check" aria-hidden="true"></i></button><tmpl_else><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="<tmpl_if name="whitelisting">{tmpl_var name='result_pending_txt'}<tmpl_else>{tmpl_var name='whitelisted_txt'}</tmpl_if>" aria-label="<tmpl_if name="whitelisting">{tmpl_var name='result_pending_txt'}<tmpl_else>{tmpl_var name='whitelisted_txt'}</tmpl_if>" disabled="disabled"><tmpl_if name="whitelisting"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><i class="bi bi-shield-check" aria-hidden="true"></i></tmpl_if></button></tmpl_if>
 						<button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" aria-label="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});"><i class="bi bi-clock-history" aria-hidden="true"></i></button>
-						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><tmpl_if name="whitelisting"><span class="icon icon-delete"></span><tmpl_else><i class="fa fa-cog fa-spin" aria-hidden="true"></i></tmpl_if></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="$('#fail2ban_row').val($(this).closest('tr').find('input[type=checkbox]').val()); fail2banSubmit('monitor/fail2ban_bans.php?do=unban', {tmpl_var name='confirm_unban'});"><span class="icon icon-delete"></span></button></tmpl_if>
+						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><tmpl_if name="whitelisting"><span class="icon icon-delete"></span><tmpl_else><i class="fa fa-cog fa-spin" aria-hidden="true"></i></tmpl_if></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" data-row="{tmpl_var name='row'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="$('#fail2ban_row').val($(this).attr('data-row')); fail2banSubmit('monitor/fail2ban_bans.php?do=unban', {tmpl_var name='confirm_unban'});"><span class="icon icon-delete"></span></button></tmpl_if>
 					</tmpl_if></td>
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr class="tbl_row_noresults"><td colspan="5">{tmpl_var name='no_permanent_txt'}</td></tr>
+				<tr class="tbl_row_noresults"><td colspan="4">{tmpl_var name='no_permanent_txt'}</td></tr>
 			</tmpl_if>
 		</tbody>
 		<tfoot>
-			<tr><td colspan="5">{tmpl_var name='paging_permanent'}</td></tr>
+			<tr><td colspan="4">{tmpl_var name='paging_permanent'}</td></tr>
 		</tfoot>
 	</table>
 </div>
 
 <input type="hidden" name="row" id="fail2ban_row" value="" />
 {tmpl_var name='fail2ban_script'}
-<script type="text/javascript">
-	//* the ticked rows of a list, waiting ones can not be ticked
-	(function() {
-		var rows = function(table) { return $('#pageContent input[name="' + table + '_rows[]"]').not(':disabled'); };
-		var update = function(table) {
-			var all = rows(table), count = all.filter(':checked').length;
-			$('.fail2ban-selected[data-table=' + table + ']').prop('disabled', count == 0);
-			$('.fail2ban-all[data-table=' + table + ']').prop({ checked: count > 0 && count == all.length, indeterminate: count > 0 && count < all.length, disabled: all.length == 0 });
-		};
-		$.each(['bans', 'permanent'], function(i, table) {
-			$('#pageContent input[name="' + table + '_rows[]"]').on('change', function() { update(table); });
-			update(table);
-		});
-		$('.fail2ban-all').on('change', function() {
-			var table = $(this).data('table');
-			rows(table).prop('checked', this.checked);
-			update(table);
-		});
-		$('.fail2ban-selected').on('click', function() {
-			var table = $(this).data('table'), count = rows(table).filter(':checked').length;
-			if(count > {tmpl_var name='max_selected'}) return window.alert($('#fail2ban_texts').data('many'));
-			fail2banSubmit('monitor/fail2ban_bans.php?do=unban_selected&table=' + table, $('#fail2ban_texts').data('confirm').replace('%d', count));
-		});
-	})();
-</script>
-<span id="fail2ban_texts" data-many="{tmpl_var name='too_many'}" data-confirm="{tmpl_var name='confirm_unban_selected'}"></span>
 <tmpl_if name="refresh">
 <script type="text/javascript">
 	//* show the result of the waiting jobs, unless something is being entered or the page was left
 	var fail2banRefresh = function() {
 		if(!$('#fail2ban_refresh_{tmpl_var name='refresh'}').length) return;
-		var used = $('#pageContent input[type=checkbox]:checked').length + $('#pageContent').find('input:focus, select:focus, .select2-dropdown-open').length;
+		var used = $('#pageContent').find('input:focus, select:focus, .select2-dropdown-open').length;
 		if(!used && !window.fail2banSending) fail2banSubmit('monitor/fail2ban_bans.php');
 		else setTimeout(fail2banRefresh, 10000);
 	};
