@@ -42,7 +42,7 @@
 					<td class="text-right" style="white-space:nowrap"><tmpl_if name="can_unban">
 						<tmpl_if name="can_whitelist"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='whitelist_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_whitelist'}, {tmpl_var name='confirm_whitelist'});">{tmpl_var name='whitelist_head_txt'}</button><tmpl_else><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='whitelisted_txt'}" disabled="disabled">{tmpl_var name='whitelist_head_txt'}</button></tmpl_if>
 						<button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});">{tmpl_var name='log_txt'}</button>
-						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><span class="icon icon-delete"></span></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="fail2banSubmit({tmpl_var name='link_jail'}, {tmpl_var name='confirm_jail'});"><span class="icon icon-delete"></span></button></tmpl_if>
+						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><i class="fa fa-cog fa-spin" aria-hidden="true"></i></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="fail2banSubmit({tmpl_var name='link_jail'}, {tmpl_var name='confirm_jail'});"><span class="icon icon-delete"></span></button></tmpl_if>
 					</tmpl_if></td>
 				</tr>
 			</tmpl_loop>
@@ -78,7 +78,7 @@
 					<td class="text-right" style="white-space:nowrap"><tmpl_if name="can_unban">
 						<tmpl_if name="can_whitelist"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='whitelist_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_whitelist'}, {tmpl_var name='confirm_whitelist'});">{tmpl_var name='whitelist_head_txt'}</button><tmpl_else><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='whitelisted_txt'}" disabled="disabled">{tmpl_var name='whitelist_head_txt'}</button></tmpl_if>
 						<button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});">{tmpl_var name='log_txt'}</button>
-						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><span class="icon icon-delete"></span></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="fail2banSubmit({tmpl_var name='link_jail'}, {tmpl_var name='confirm_jail'});"><span class="icon icon-delete"></span></button></tmpl_if>
+						<tmpl_if name="waiting"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='result_pending_txt'}" aria-label="{tmpl_var name='result_pending_txt'}" disabled="disabled"><i class="fa fa-cog fa-spin" aria-hidden="true"></i></button><tmpl_else><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='unban_here_txt'}" aria-label="{tmpl_var name='unban_here_txt'}" onclick="fail2banSubmit({tmpl_var name='link_jail'}, {tmpl_var name='confirm_jail'});"><span class="icon icon-delete"></span></button></tmpl_if>
 					</tmpl_if></td>
 				</tr>
 			</tmpl_loop>
@@ -130,7 +130,7 @@
 					<td>{tmpl_var name='ip'}</td>
 					<td>{tmpl_var name='server'}</td>
 					<td>{tmpl_var name='jail'}</td>
-					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}">{tmpl_var name='result'}</span></td>
+					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}"><tmpl_if name="running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i> </tmpl_if>{tmpl_var name='result'}</span></td>
 					<td class="text-right"><tmpl_if name="has_log"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});">{tmpl_var name='log_txt'}</button></tmpl_if></td>
 				</tr>
 			</tmpl_loop>

@@ -102,6 +102,7 @@ foreach($servers as $id => $server) {
 			if($job['running']) {
 				$record['class'] = 'info';
 				$record['state'] = $wb['update_running_txt'];
+				$record['running'] = 1;
 				//* a server that has not answered for a while is not worth reloading for
 				if($job['tstamp'] > time() - FAIL2BAN_STALE_AFTER) $refresh = true;
 			} elseif($job['state'] == 'error') {

@@ -30,7 +30,7 @@
 					<td class="text-right"><tmpl_if name="is_master"><i class="fa fa-star text-warning" role="img" title="Master" aria-label="Master"></i></tmpl_if></td>
 					<td style="white-space:normal">{tmpl_var name='server'}</td>
 					<td>{tmpl_var name='version'}</td>
-					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}">{tmpl_var name='state'}</span></td>
+					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}"><tmpl_if name="running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i> </tmpl_if>{tmpl_var name='state'}</span></td>
 					<td>{tmpl_var name='fail2ban'}</td>
 					<td><tmpl_if name="stale"><span class="text-danger">{tmpl_var name='reported'}</span><tmpl_else>{tmpl_var name='reported'}</tmpl_if></td>
 					<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow"<tmpl_unless name="can_update"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit({tmpl_var name='link_update'}, {tmpl_var name='confirm_update'});">{tmpl_var name='update_txt'}</button></td>

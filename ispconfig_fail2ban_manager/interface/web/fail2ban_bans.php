@@ -168,6 +168,7 @@ foreach($app->db->queryAllRecords("SELECT server_id, tstamp, action_type, action
 		'jail' => $param['jail'] == '*' ? $wb['all_jails_txt'] : $ui->esc($ui->jailLabel($param['jail'], $wb)),
 		'link_log' => $ui->logLink($param['ip']),
 		'class' => $classes[$job['action_state']],
+		'running' => $job['action_state'] == 'pending' ? 1 : 0,
 		'result' => $wb[$result]
 	);
 }

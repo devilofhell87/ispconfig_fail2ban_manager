@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.1 - 2026-12-29
+
+### Changed
+
+- Everything that waits for a server shows the turning cog of ISPConfig: updates, the latest jobs, the bin of a ban
+  and the address log.
+
 ## 1.10.0 - 2026-12-29
 
 ### Added
