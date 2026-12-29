@@ -1,0 +1,230 @@
+# Changelog
+
+## 1.8.0 - 2026-12-29
+
+Update the master **and every slave**. Only from this version on a server reports its version.
+
+### Added
+
+- Page **Versions**: version of the extension on every server, whether it has to be updated, state of
+  fail2ban and last report.
+- **Banned addresses** warns when a server has to be updated.
+- `./install.sh --versions` lists the same on the command line, compared with the unpacked package.
+
+### Fixed
+
+- After an update of a slave the extension list of ISPConfig kept showing the first installed version.
+- `install.sh` refuses unknown options instead of installing.
+
+## 1.7.0 - 2026-12-29
+
+Update the master **and every slave**, one after the other. Until a slave is updated the panel shows no
+data for it and runs no jobs there. Its bans and its whitelist stay active.
+
+### Changed
+
+- The extension, its package, files and database table are called `ispconfig_fail2ban_manager`, before
+  `fail2ban_manager`. `install.sh` takes over the present installation with its whitelist and latest jobs.
+
+## 1.6.4 - 2026-12-29
+
+Only the panel changed: when the servers run 1.5.0 or newer, updating the master is enough.
+
+### Changed
+
+- All tables are always shown, an empty one says so: now also the entries of the address log.
+- **Unban all permanent** is disabled instead of hidden while there are no permanent bans.
+
+## 1.6.3 - 2026-12-29
+
+Only the panel changed: when the servers run 1.5.0 or newer, updating the master is enough.
+
+### Changed
+
+- The section **Latest jobs** is always shown, also when the list is empty.
+
+## 1.6.2 - 2026-12-29
+
+Only the messages of the installer changed.
+
+### Changed
+
+- `install.sh` says whether the file of the jail for permanent bans was already present, created or updated.
+
+## 1.6.1 - 2026-12-29
+
+Only the panel changed: when the servers run 1.5.0 or newer, updating the master is enough.
+
+### Changed
+
+- The forms show an example of how to enter several addresses.
+- The address filter of the list of bans shows "Search IP" while it is empty.
+
+## 1.6.0 - 2026-12-29
+
+Only the panel changed: when the servers run 1.5.0 or newer, updating the master is enough.
+
+### Added
+
+- **Several addresses at once** for ban, unban and whitelist, separated by commas, spaces or line breaks, up
+  to 100. Addresses that are refused stay in the field, with the reason.
+- The address fields are checked while you fill them in. A wrong address is marked in red and nothing is
+  sent, also no confirmation is asked. The checks of the panel and of the servers stay.
+
+### Changed
+
+- **Latest jobs** lists 30 jobs instead of 10.
+
+## 1.5.3 - 2026-12-29
+
+Only the panel changed: when the servers run 1.5.0 or newer, updating the master is enough.
+
+### Changed
+
+- Empty address fields show "IP address or network" instead of an example address.
+
+### Fixed
+
+- A double click on **Unban** below "Unban an address", on **Add** in the whitelist or on **Search** in the
+  address log led to an error page.
+
+## 1.5.2 - 2026-12-29
+
+Only the panel changed: when the servers run 1.5.0 or newer, updating the master is enough.
+
+### Changed
+
+- All buttons are disabled as soon as an action is confirmed. "Unban all" and "Unban all permanent" stay
+  disabled while their job is waiting on every server.
+- The page of the bans reloads by itself while jobs are waiting, unless something is being entered.
+
+### Fixed
+
+- Confirming an action twice in quick succession led to an error page.
+
+## 1.5.1 - 2026-12-29
+
+Only the panel changed: when the servers run 1.5.0, updating the master is enough.
+
+### Changed
+
+- The server selection for "Unban all permanent" is on the left, in line with the other forms.
+
+## 1.5.0 - 2026-12-29
+
+Update the master **and every slave**.
+
+### Added
+
+- **Permanent bans** have a list of their own below the ban form, with a button to remove all of them.
+- **Clear list** below the latest jobs. Waiting jobs stay.
+
+### Changed
+
+- The list of bans, its filter and its total no longer contain the permanent bans.
+- The panel speaks of permanent bans instead of the name of the jail.
+- Buttons that have nothing to do are disabled instead of being replaced by "Waiting" or left out.
+
+### Fixed
+
+- Cleaning up old log searches could make servers skip new jobs after a restart of the database server.
+
+## 1.4.0 - 2026-12-29
+
+Update the master **and every slave**: the installer creates the new jail on each server.
+
+### Added
+
+- Jail `permanent-ban` for the bans from the panel. The installer asks fail2ban for its configuration
+  directory, checks the configuration, loads the jail without lifting other bans and takes its file back
+  if fail2ban does not accept it.
+- Warning in the panel for servers where this jail does not run.
+
+### Changed
+
+- Bans from the panel are permanent and no longer ask for a jail.
+- **Unban all** leaves the permanent bans alone.
+- Uninstalling removes the jail and thereby lifts the permanent bans.
+
+## 1.3.2 - 2026-12-29
+
+Only the panel changed: when the servers run 1.3.0 or newer, updating the master is enough.
+
+### Fixed
+
+- The ban form offered jails for "All servers" that run on only some of them. It now offers the jails all
+  servers have in common. Servers without a running jail do not count.
+
+## 1.3.1 - 2026-12-29
+
+Only the panel changed: when the servers run 1.3.0, updating the master is enough.
+
+### Changed
+
+- **Unban all:** "All servers" ticks and unticks all servers, and follows when they are ticked one by one.
+
+## 1.3.0 - 2026-12-29
+
+Update the master **and every slave**.
+
+### Added
+
+- **Unban all** section: lifts every ban on the selected servers or on all of them.
+
+### Changed
+
+- The ban form and the jail filter offer only the jails of the selected server.
+- The same job is no longer queued twice, and an address that is already banned in a jail can not be
+  banned there again. A repeated log search shows the one that is still waiting.
+- Removed "Unban all" from the list of bans. To unban one address everywhere use **Unban an address**.
+
+### Fixed
+
+- A jail was missing in the panel when the server could not read its bans. It now stays selectable and
+  the panel shows a warning.
+
+## 1.2.0 - 2026-12-29
+
+Update the master **and every slave**: a slave with an older version cannot answer log searches.
+
+### Added
+
+- **Address log** page: searches the fail2ban logs of all servers for an address, including rotated files
+  and addresses that are no longer banned.
+- **Log** action for every ban and for the latest jobs.
+
+## 1.1.2 - 2026-12-29
+
+### Changed
+
+- The actions in the list of bans use the button style of the ISPConfig theme again, without styles of
+  their own.
+
+## 1.1.1 - 2026-12-29
+
+### Changed
+
+- Framed, colored buttons in the list of bans (reverted in 1.1.2).
+- Column widths adjusted so that server names are cut off less often.
+
+## 1.1.0 - 2026-12-29
+
+### Added
+
+- **Whitelist** action for every ban: lifts the bans of the address and adds it to the whitelist of all
+  servers.
+
+### Fixed
+
+- Empty notice box when there was nothing to report, and blank rows in empty tables.
+- Long IPv6 addresses were cut off.
+
+## 1.0.0 - 2026-12-29
+
+First version.
+
+- List of the banned addresses of all servers, with filters.
+- Unban in one jail or everywhere, manual ban.
+- Central whitelist for all servers or a single one.
+- Results of the latest jobs and warnings about servers that do not report.
+- English and Italian texts.

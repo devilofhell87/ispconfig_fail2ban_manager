@@ -1,0 +1,52 @@
+<div class='page-header'>
+	<h1>{tmpl_var name='log_head_txt'}</h1>
+</div>
+<p>{tmpl_var name='log_desc_txt'}</p>
+
+<tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
+
+<div class="row form-group">
+	<div class="col-sm-4"><input class="form-control fail2ban-ip" type="text" name="log_ip" onkeypress="if(event.which == 13) { event.preventDefault(); event.stopPropagation(); $('#fail2ban_log_search').trigger('click'); }" value="{tmpl_var name='log_ip'}" placeholder="{tmpl_var name='ip_net_txt'}" aria-label="{tmpl_var name='ip_net_txt'}" /></div>
+	<div class="col-sm-3"><select class="form-control disableChangeEvent" name="log_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='log_server'}</select></div>
+	<div class="col-sm-5 text-right"><button type="button" class="btn btn-default formbutton-success" id="fail2ban_log_search" onclick="fail2banSubmit('monitor/fail2ban_log.php?do=search', '', 'log_ip');">{tmpl_var name='search_txt'}</button></div>
+</div>
+
+<h3 class="marginTop15">{tmpl_var name='result_head'}</h3>
+<tmpl_if name="waiting">
+<div class="alert alert-info" id="fail2ban_wait_{tmpl_var name='search'}">{tmpl_var name='waiting'}</div>
+<script type="text/javascript">
+	//* reload until all servers answered, unless the page was left or another address is being entered
+	setTimeout(function() {
+		var input = $('input[name=log_ip]');
+		if($('#fail2ban_wait_{tmpl_var name='search'}').length && input.val() == input.prop('defaultValue')) ISPConfig.loadContent('monitor/fail2ban_log.php?search={tmpl_var name='search'}');
+	}, 10000);
+</script>
+</tmpl_if>
+<tmpl_if name="notices"><tmpl_loop name="notices"><div class="alert alert-warning">{tmpl_var name='notice'}</div></tmpl_loop></tmpl_if>
+
+<div class="table-wrapper marginTop15">
+	<table class="table">
+		<thead class="dark">
+			<tr>
+				<th style="width:18%">{tmpl_var name='time_txt'}</th>
+				<th style="width:22%">{tmpl_var name='server_txt'}</th>
+				<th style="width:60%">{tmpl_var name='event_txt'}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tmpl_if name="records">
+			<tmpl_loop name="records">
+				<tr>
+					<td>{tmpl_var name='time'}</td>
+					<td>{tmpl_var name='server'}</td>
+					<td style="white-space:normal;overflow-wrap:anywhere">{tmpl_var name='event'}</td>
+				</tr>
+			</tmpl_loop>
+			<tmpl_else>
+				<tr><td colspan="3">{tmpl_var name='empty'}</td></tr>
+			</tmpl_if>
+		</tbody>
+	</table>
+</div>
+
+{tmpl_var name='fail2ban_script'}

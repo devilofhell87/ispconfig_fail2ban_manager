@@ -1,0 +1,45 @@
+<div class='page-header'>
+	<h1>{tmpl_var name='whitelist_head_txt'}</h1>
+</div>
+<p>{tmpl_var name='whitelist_desc_txt'}<br />{tmpl_var name='separate_txt'}</p>
+
+<tmpl_if name="msg"><div class="alert alert-success">{tmpl_var name='msg'}</div></tmpl_if>
+<tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
+
+<div class="table-wrapper marginTop15">
+	<table class="table">
+		<thead class="dark form-group-sm">
+			<tr>
+				<th>{tmpl_var name='ip_net_txt'}</th>
+				<th>{tmpl_var name='server_txt'}</th>
+				<th>{tmpl_var name='note_txt'}</th>
+				<th>{tmpl_var name='created_txt'}</th>
+				<th class="text-right">&nbsp;</th>
+			</tr>
+			<tr>
+				<td><input class="form-control fail2ban-ip" type="text" name="new_ip" data-multiple="1" value="{tmpl_var name='new_ip'}" placeholder="{tmpl_var name='ip_net_txt'}" aria-label="{tmpl_var name='ip_net_txt'}" /></td>
+				<td><select class="form-control" name="new_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='new_server'}</select></td>
+				<td><input class="form-control" type="text" name="new_note" maxlength="255" value="{tmpl_var name='new_note'}" aria-label="{tmpl_var name='note_txt'}" /></td>
+				<td>&nbsp;</td>
+				<td class="text-right"><button type="button" class="btn btn-default formbutton-success" id="fail2ban_whitelist_add" onclick="fail2banSubmit('monitor/fail2ban_whitelist.php?do=add', '', 'new_ip');">{tmpl_var name='add_txt'}</button></td>
+			</tr>
+		</thead>
+		<tbody>
+			<tmpl_if name="records">
+			<tmpl_loop name="records">
+				<tr>
+					<td>{tmpl_var name='ip'}</td>
+					<td>{tmpl_var name='server'}</td>
+					<td>{tmpl_var name='note'}</td>
+					<td>{tmpl_var name='created'}</td>
+					<td class="text-right"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='delete_txt'}" onclick="fail2banSubmit({tmpl_var name='link'}, {tmpl_var name='confirm'});"><span class="icon icon-delete"></span></button></td>
+				</tr>
+			</tmpl_loop>
+			<tmpl_else>
+				<tr><td colspan="5">{tmpl_var name='no_whitelist_txt'}</td></tr>
+			</tmpl_if>
+		</tbody>
+	</table>
+</div>
+
+{tmpl_var name='fail2ban_script'}

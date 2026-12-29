@@ -1,0 +1,381 @@
+<?php
+
+/*
+ * Shared functions of the fail2ban pages of the panel.
+ */
+class ispconfig_fail2ban_manager_ui {
+
+	//* for one submit
+	const MAX_ADDRESSES = 100;
+
+	private $servers = null;
+	private $infrastructure = null;
+	private $pending = null;
+	private $problem = '';
+
+	/** Access check and language file, returns the texts */
+	public function init() {
+		global $app;
+
+		$app->auth->check_module_permissions('monitor');
+		if(!$app->auth->is_admin()) die('Allowed for administrators only.');
+		return $this->texts();
+	}
+
+	public function texts() {
+		global $app;
+
+		$wb = array();
+		$dir = ISPC_WEB_PATH.'/monitor/lib/lang/';
+		include $dir.'en_ispconfig_fail2ban_manager.lng';
+		$language = $app->functions->check_language($_SESSION['s']['language']);
+		//* a translation may be incomplete, the English texts fill the gaps
+		if($language != 'en' && is_file($dir.$language.'_ispconfig_fail2ban_manager.lng')) include $dir.$language.'_ispconfig_fail2ban_manager.lng';
+		return $wb;
+	}
+
+	/** Version of the extension on a server with a report, '' before 1.8.0 */
+	public function version($server) {
+		return (isset($server['data']['version']) && is_string($server['data']['version'])) ? $server['data']['version'] : '';
+	}
+
+	/** Servers with their latest report: id => array(name, created, data), data is null without a report */
+	public function servers() {
+		global $app;
+
+		if($this->servers !== null) return $this->servers;
+		$this->servers = array();
+		foreach($app->db->queryAllRecords('SELECT server_id, server_name FROM server WHERE active = 1 ORDER BY server_name') as $server) {
+			$report = $app->db->queryOneRecord('SELECT created, data FROM monitor_data WHERE type = ? AND server_id = ? ORDER BY created DESC', 'ispconfig_fail2ban_manager', $server['server_id']);
+			$data = is_array($report) ? json_decode($report['data'], true) : null;
+			$this->servers[(int)$server['server_id']] = array(
+				'name' => $server['server_name'],
+				'created' => is_array($report) ? (int)$report['created'] : 0,
+				'data' => (is_array($data) && isset($data['jails']) && is_array($data['jails'])) ? $data : null
+			);
+		}
+		return $this->servers;
+	}
+
+	/**
+	 * Queue a job for one server, $server_id = 0 for all servers that report to this extension.
+	 * Servers where the job would change nothing are left out, see problem().
+	 * Returns the number of jobs.
+	 */
+	public function queue($type, $server_id, $ip, $jail, $job_id = '') {
+		global $app;
+
+		if($job_id == '') $job_id = bin2hex(random_bytes(8));
+		$this->problem = 'error_no_server_txt';
+		$count = 0;
+		foreach($this->servers() as $id => $server) {
+			if($server['data'] === null || ($server_id != 0 && $server_id != $id)) continue;
+			if($type == 'ban' && !in_array($jail, array_column($server['data']['jails'], 'name'), true)) {
+				if($this->problem == 'error_no_server_txt') $this->problem = 'error_jail_server_txt';
+				continue;
+			}
+			if($type != 'log') {
+				$pending = $this->pending($id, $ip, $jail);
+				if($pending == $type) {
+					$this->problem = 'error_pending_txt';
+					continue;
+				}
+				if($type == 'ban' && $pending == '' && $this->isBanned($server, $ip, $jail)) {
+					if($this->problem != 'error_pending_txt') $this->problem = 'error_already_banned_txt';
+					continue;
+				}
+			}
+			$param = json_encode(array('ip' => $ip, 'jail' => $jail, 'id' => $job_id));
+			if($app->db->query('INSERT INTO sys_remoteaction (sys_userid, server_id, tstamp, action_type, action_param, action_state, response) VALUES (?, ?, UNIX_TIMESTAMP(), ?, ?, ?, ?)', $app->auth->get_user_id(), $id, 'ispconfig_fail2ban_manager_'.$type, $param, 'pending', '')) $count++;
+		}
+		$this->pending = null;
+		return $count;
+	}
+
+	/** Text key: why the last queue() call created no job */
+	public function problem() {
+		return $this->problem;
+	}
+
+	/**
+	 * What the waiting jobs of a server will do with an address in a jail: 'ban', 'unban' or ''.
+	 * The last job counts. $jail = '*' asks for all jails, $ip = '*' for all addresses.
+	 */
+	public function pending($server_id, $ip, $jail) {
+		global $app;
+
+		if($this->pending === null) {
+			$this->pending = array();
+			foreach($app->db->queryAllRecords("SELECT server_id, action_type, action_param FROM sys_remoteaction WHERE action_state = 'pending' AND action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') ORDER BY action_id") as $job) {
+				$param = json_decode($job['action_param'], true);
+				if(is_array($param)) $this->pending[(int)$job['server_id']][] = array($job['action_type'] == 'ispconfig_fail2ban_manager_ban' ? 'ban' : 'unban', $param['ip'], $param['jail']);
+			}
+		}
+		$state = '';
+		foreach(isset($this->pending[$server_id]) ? $this->pending[$server_id] : array() as $job) {
+			if($job[0] == 'unban') {
+				if($job[1] !== '*') $covered = $job[1] === $ip && ($job[2] === '*' || $job[2] === $jail);
+				//* unbanning all addresses leaves the permanent bans alone, these have a job of their own
+				elseif($job[2] === '*') $covered = $jail === '*' ? $ip === '*' : $jail !== fail2ban_net::PERMANENT_JAIL;
+				else $covered = $job[2] === $jail;
+				if($covered) $state = 'unban';
+			} elseif(($ip === '*' || $job[1] === $ip) && ($job[2] === $jail || ($jail === '*' && ($ip !== '*' || $job[2] !== fail2ban_net::PERMANENT_JAIL)))) {
+				$state = 'ban';
+			}
+		}
+		return $state;
+	}
+
+	private function isBanned($server, $ip, $jail) {
+		global $app;
+
+		foreach($server['data']['jails'] as $entry) {
+			if($entry['name'] !== $jail) continue;
+			foreach($entry['bans'] as $ban) {
+				if(($ban[2] < 0 || $ban[2] > time()) && $app->fail2ban_net->normalize($ban[0]) === $ip) return true;
+			}
+		}
+		return false;
+	}
+
+	/** Id of a waiting log search for the same address and servers, '' if there is none */
+	public function pendingSearch($server_id, $ip) {
+		global $app;
+
+		$searches = array();
+		foreach($app->db->queryAllRecords("SELECT server_id, action_param FROM sys_remoteaction WHERE action_type = 'ispconfig_fail2ban_manager_log' AND action_state = 'pending'") as $job) {
+			$param = json_decode($job['action_param'], true);
+			if(is_array($param) && $param['ip'] === $ip) $searches[$param['id']][] = (int)$job['server_id'];
+		}
+		$wanted = array();
+		foreach($this->servers() as $id => $server) {
+			if($server['data'] !== null && ($server_id == 0 || $server_id == $id)) $wanted[] = $id;
+		}
+		foreach($searches as $id => $found) {
+			if(!empty($wanted) && !array_diff($wanted, $found)) return $id;
+		}
+		return '';
+	}
+
+	/**
+	 * Delete finished jobs of this extension, $types without the prefix. Waiting jobs stay.
+	 * The newest entry of the table has to stay as well: when it is gone, a restart of the database server
+	 * can assign its id again, and the servers skip ids they have already seen. It is only hidden.
+	 */
+	public function deleteJobs($types, $min_age = 0) {
+		global $app;
+
+		$newest = $app->db->queryOneRecord('SELECT MAX(action_id) AS id FROM sys_remoteaction');
+		foreach($types as $type) {
+			$app->db->query("DELETE FROM sys_remoteaction WHERE action_type = ? AND action_state != 'pending' AND tstamp <= UNIX_TIMESTAMP() - ? AND action_id < ?", 'ispconfig_fail2ban_manager_'.$type, $min_age, $newest['id']);
+			$app->db->query("UPDATE sys_remoteaction SET response = 'hidden' WHERE action_type = ? AND action_state != 'pending' AND tstamp <= UNIX_TIMESTAMP() - ? AND action_id = ?", 'ispconfig_fail2ban_manager_'.$type, $min_age, $newest['id']);
+		}
+	}
+
+	/** Name of a jail for the panel, the jail of the permanent bans is an internal detail */
+	public function jailLabel($jail, $wb) {
+		return $jail === fail2ban_net::PERMANENT_JAIL ? $wb['permanent_ban_txt'] : $jail;
+	}
+
+	/** Link to the log of an address, for submitForm() */
+	public function logLink($ip) {
+		return $this->escJs('monitor/fail2ban_log.php?do=search&log_server=0&log_ip='.rawurlencode($ip));
+	}
+
+	/**
+	 * The addresses of an input, separated by commas or white space: list of normalized addresses.
+	 * Nothing is accepted when one of them is wrong: $error gets the text and the list is empty.
+	 */
+	public function addresses($input, $wb, &$error, $min_v4 = 8, $min_v6 = 16) {
+		global $app;
+
+		$app->uses('fail2ban_net');
+		$error = '';
+		$parts = preg_split('/[\s,]+/', $input, -1, PREG_SPLIT_NO_EMPTY);
+		if(count($parts) > self::MAX_ADDRESSES) $error = sprintf($wb['error_too_many_txt'], self::MAX_ADDRESSES);
+		elseif(!$parts) $error = $wb['error_ip_txt'];
+		$list = array();
+		$problems = array();
+		foreach($error == '' ? $parts : array() as $part) {
+			$ip = $app->fail2ban_net->normalize($part);
+			if($ip === false) $problems['error_ip_txt'][] = $part;
+			elseif($app->fail2ban_net->normalize($part, $min_v4, $min_v6) === false) $problems['error_network_txt'][] = $part;
+			else $list[$ip] = $ip;
+		}
+		if($problems) $error = $this->problemText($problems, $wb, count($parts) > 1);
+		return $error == '' ? array_values($list) : array();
+	}
+
+	/** Text for refused addresses, $problems = text key => list of addresses. One line for each reason. */
+	public function problemText($problems, $wb, $show_addresses) {
+		$lines = array();
+		foreach($problems as $key => $list) $lines[] = ($show_addresses ? implode(', ', $list).': ' : '').$wb[$key];
+		return implode("\n", $lines);
+	}
+
+	/** Add a normalized address to the whitelist, $server_id = 0 for all servers. Returns 'added', 'exists' or 'failed'. */
+	public function addWhitelist($ip, $server_id, $note) {
+		global $app;
+
+		if(is_array($app->db->queryOneRecord('SELECT whitelist_id FROM ispconfig_fail2ban_manager_whitelist WHERE ip = ? AND server_id = ?', $ip, $server_id))) return 'exists';
+		return $app->db->query('INSERT INTO ispconfig_fail2ban_manager_whitelist (server_id, ip, note, created_by, created) VALUES (?, ?, ?, ?, UNIX_TIMESTAMP())', $server_id, $ip, mb_substr($note, 0, 255), $_SESSION['s']['user']['username']) ? 'added' : 'failed';
+	}
+
+	/** Why an address may not be banned: a text key, empty if it may */
+	public function banProblem($ip, $server_id) {
+		global $app;
+
+		$app->uses('fail2ban_net');
+		if($app->fail2ban_net->overlaps($ip, $_SERVER['REMOTE_ADDR'])) return 'error_own_client_txt';
+
+		//* once for all addresses of a submit, the names have to be resolved
+		if($this->infrastructure === null) {
+			$this->infrastructure = array('127.0.0.0/8', '::1');
+			foreach($app->db->queryAllRecords('SELECT ip_address FROM server_ip') as $row) $this->infrastructure[] = $row['ip_address'];
+			foreach($this->servers() as $server) {
+				foreach((array)@gethostbynamel($server['name']) as $address) $this->infrastructure[] = $address;
+			}
+		}
+		if($app->fail2ban_net->findOverlap($ip, array_filter($this->infrastructure)) !== false) return 'error_server_address_txt';
+
+		$whitelist = $app->db->queryAllRecords('SELECT ip FROM ispconfig_fail2ban_manager_whitelist WHERE server_id = 0 OR server_id = ? OR ? = 0', $server_id, $server_id);
+		if($app->fail2ban_net->findOverlap($ip, array_column($whitelist, 'ip')) !== false) return 'error_whitelisted_txt';
+		return '';
+	}
+
+	/** One request variable as string, arrays are ignored */
+	public function input($name) {
+		return (isset($_REQUEST[$name]) && is_string($_REQUEST[$name])) ? trim($_REQUEST[$name]) : '';
+	}
+
+	/** The values of a group of checkboxes as list of integers */
+	public function inputList($name) {
+		return (isset($_REQUEST[$name]) && is_array($_REQUEST[$name])) ? array_map('intval', array_filter($_REQUEST[$name], 'is_string')) : array();
+	}
+
+	/** Options of a select, $options = array(value => label) */
+	public function options($options, $selected) {
+		$html = '';
+		foreach($options as $value => $label) {
+			$html .= '<option value="'.$this->esc($value).'"'.((string)$value === (string)$selected ? ' selected="selected"' : '').'>'.$this->esc($label).'</option>';
+		}
+		return $html;
+	}
+
+	public function esc($text) {
+		return htmlspecialchars((string)$text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	}
+
+	/** Text or list as JavaScript value inside an HTML attribute */
+	public function escJs($text) {
+		return $this->esc(json_encode(is_array($text) ? (object)$text : (string)$text, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE));
+	}
+
+	/** Script of all pages: checks the address fields and submits */
+	private function script($wb) {
+		$texts = json_encode(array('ip' => $wb['error_ip_txt'], 'network' => $wb['error_network_txt'], 'many' => sprintf($wb['error_too_many_txt'], self::MAX_ADDRESSES)), JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);
+		$script = <<<'SCRIPT'
+<script type="text/javascript">
+(function() {
+	var texts = {TEXTS}, max = {MAX};
+
+	//* Same rules as fail2ban_net::normalize(), which has the last word. Returns the name of the error.
+	function problem(value, min_v4, min_v6) {
+		var parts = value.trim().split('/'), v4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(?!$)|$)){4}$/.test(parts[0]);
+		if(!v4) {
+			if(!/^[0-9a-f:.]*:[0-9a-f:.]*$/i.test(parts[0])) return 'ip';
+			try { new URL('http://[' + parts[0] + ']/'); } catch(e) { return 'ip'; }
+		}
+		if(parts.length == 1) return '';
+		var prefix = parseInt(parts[1], 10);
+		if(parts.length > 2 || !/^[0-9]{1,3}$/.test(parts[1]) || prefix > (v4 ? 32 : 128) || prefix < (v4 ? 8 : 16)) return 'ip';
+		return prefix < (v4 ? min_v4 : min_v6) ? 'network' : '';
+	}
+
+	//* Fields with data-multiple take several addresses, separated by commas or white space
+	function message(field) {
+		var min_v4 = field.data('min-v4') || 8, min_v6 = field.data('min-v6') || 16;
+		var list = field.data('multiple') ? field.val().split(/[\s,]+/).filter(function(value) { return value != ''; }) : [field.val()];
+		if(!list.length) return texts.ip;
+		if(list.length > max) return texts.many;
+		var wrong = { ip: [], network: [] };
+		list.forEach(function(value) {
+			var error = problem(value, min_v4, min_v6);
+			if(error) wrong[error].push(value);
+		});
+		return ['ip', 'network'].filter(function(error) { return wrong[error].length; }).map(function(error) {
+			return (list.length > 1 ? wrong[error].join(', ') + ': ' : '') + texts[error];
+		}).join(' ');
+	}
+
+	function check(field) {
+		var text = message(field), cell = field.parent();
+		cell.toggleClass('has-error', text != '').find('.text-danger').remove();
+		field.attr('aria-invalid', text != '');
+		if(text) $('<span class="text-danger"></span>').text(text).appendTo(cell);
+		return text == '';
+	}
+
+	//* a text field drops the line breaks of a pasted list and would join the addresses
+	$('input.fail2ban-ip[data-multiple]').on('paste', function(event) {
+		var data = event.originalEvent.clipboardData, text = data ? data.getData('text') : '';
+		if(!/[\r\n]/.test(text.trim())) return;
+		event.preventDefault();
+		var start = this.selectionStart, list = text.trim().split(/[\s,]+/).join(', ');
+		this.value = this.value.substring(0, start) + list + this.value.substring(this.selectionEnd);
+		this.setSelectionRange(start + list.length, start + list.length);
+		$(this).trigger('input');
+	});
+
+	//* wait a moment after leaving a field: the message moves the page, a click on a button would miss it
+	$('input.fail2ban-ip').on('blur', function() {
+		var field = $(this);
+		setTimeout(function() { if(field.val().trim() != '' && !field.is(':focus')) check(field); }, 300);
+	}).on('input', function() {
+		var field = $(this);
+		if(!field.parent().hasClass('has-error')) return;
+		if(field.val().trim() != '') check(field);
+		else field.removeAttr('aria-invalid').parent().removeClass('has-error').find('.text-danger').remove();
+	});
+
+	//* Submit once: all buttons of the page are off until the answer is there. field = name of the address field to check.
+	window.fail2banSending = false;
+	window.fail2banSubmit = function(target, confirmation, field) {
+		if(window.fail2banSending) return;
+		if(field) {
+			field = $('input[name=' + field + ']');
+			if(!check(field)) {
+				field.focus();
+				return;
+			}
+		}
+		if(confirmation && !window.confirm(confirmation)) return;
+		window.fail2banSending = true;
+		var buttons = $('#pageContent button').not(':disabled');
+		$(document).off('ajaxError.fail2ban').on('ajaxError.fail2ban', function(event, xhr, settings) {
+			if(settings.url != target) return;
+			window.fail2banSending = false;
+			buttons.prop('disabled', false);
+		});
+		ISPConfig.submitForm('pageForm', target);
+		buttons.prop('disabled', true);
+	};
+})();
+</script>
+SCRIPT;
+		return strtr($script, array('{TEXTS}' => $texts, '{MAX}' => self::MAX_ADDRESSES));
+	}
+
+	public function show($wb) {
+		global $app;
+
+		$app->tpl->setVar('fail2ban_script', $this->script($wb));
+		$token = $app->auth->csrf_token_get('ispconfig_fail2ban_manager');
+		$app->tpl->setVar('_csrf_id', $token['csrf_id']);
+		$app->tpl->setVar('_csrf_key', $token['csrf_key']);
+		$app->tpl->setVar($wb);
+		$app->tpl_defaults();
+		$app->tpl->pparse();
+	}
+
+}

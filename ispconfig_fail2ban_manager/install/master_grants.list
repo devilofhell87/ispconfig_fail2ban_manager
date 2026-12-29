@@ -1,0 +1,2 @@
+# the servers only read the whitelist, the panel writes it
+ispconfig_fail2ban_manager_whitelist:SELECT

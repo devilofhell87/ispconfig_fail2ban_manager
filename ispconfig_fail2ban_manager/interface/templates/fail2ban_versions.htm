@@ -1,0 +1,33 @@
+<div class='page-header'>
+	<h1>{tmpl_var name='versions_head_txt'}</h1>
+</div>
+<p>{tmpl_var name='master_version'}</p>
+
+<div class="table-wrapper marginTop15">
+	<table class="table">
+		<thead class="dark">
+			<tr>
+				<th>{tmpl_var name='server_txt'}</th>
+				<th>{tmpl_var name='version_txt'}</th>
+				<th>{tmpl_var name='state_txt'}</th>
+				<th>fail2ban</th>
+				<th>{tmpl_var name='reported_txt'}</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tmpl_if name="records">
+			<tmpl_loop name="records">
+				<tr>
+					<td>{tmpl_var name='server'}</td>
+					<td>{tmpl_var name='version'}</td>
+					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}">{tmpl_var name='state'}</span></td>
+					<td>{tmpl_var name='fail2ban'}</td>
+					<td><tmpl_if name="stale"><span class="text-danger">{tmpl_var name='reported'}</span><tmpl_else>{tmpl_var name='reported'}</tmpl_if></td>
+				</tr>
+			</tmpl_loop>
+			<tmpl_else>
+				<tr><td colspan="5">{tmpl_var name='no_servers_txt'}</td></tr>
+			</tmpl_if>
+		</tbody>
+	</table>
+</div>

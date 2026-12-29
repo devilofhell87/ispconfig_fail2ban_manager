@@ -1,0 +1,37 @@
+# Publishes the version of the branch main as a release. Started by hand only: Actions > Release > Run workflow.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the package and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(cat ispconfig_fail2ban_manager/version)"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "::error::Version $version is already published."
+            exit 1
+          fi
+          # the section of this version in the changelog, without its heading
+          awk -v v="$version" '/^## /{p=($2==v); next} p' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has no section for version $version."
+            exit 1
+          fi
+          ./build.sh
+          gh release create "v$version" "dist/ispconfig_fail2ban_manager-$version.tar.gz" \
+            --target "$GITHUB_SHA" --title "$version" --notes-file "$RUNNER_TEMP/notes.md"
