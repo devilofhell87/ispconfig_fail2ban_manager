@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.3 - 2026-12-29
+
+### Changed
+
+- A server reports its new version as soon as it is installed. Before, **Updates** showed the update as running for up
+  to one more minute.
+
 ## 1.10.2 - 2026-12-29
 
 ### Added

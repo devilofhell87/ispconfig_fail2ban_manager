@@ -11,6 +11,12 @@ $app->setCaller('server');
 $app->uses('system,extension_installer');
 $app->load('extension_installer_base');
 
+//* A process of its own, started below: it uses the installed files only
+if(isset($argv[1]) && $argv[1] == '--report') {
+	$app->uses('fail2ban_net,ispconfig_fail2ban_manager');
+	exit($app->ispconfig_fail2ban_manager->report() ? 0 : 1);
+}
+
 $name = 'ispconfig_fail2ban_manager';
 $base = '/usr/local/ispconfig/extensions';
 $target = $base.'/'.$name;
@@ -53,6 +59,11 @@ function fail2ban_menu_hint() {
 		return "\nIn the panel, open another module such as Sites and then Monitor again to see new menu entries.";
 	}
 	return '';
+}
+
+//* Tell the panel about the new version right away. When this fails, the report of the next minute does it.
+function fail2ban_report($ok) {
+	if($ok) exec('timeout 60 '.escapeshellarg(PHP_BINARY).' -q -d disable_classes= -d disable_functions= -d open_basedir= '.escapeshellarg(__FILE__).' --report > /dev/null 2>&1');
 }
 
 //* The extension also works without the jail, except for bans from the panel
@@ -136,6 +147,7 @@ if(!$update) {
 	//* the framework skips the download when the directory exists
 	$ok = $installer->install_extension($name);
 	fail2ban_install_jail($ok);
+	fail2ban_report($ok);
 	fail2ban_finish($ok, 'Version '.$version.' installed.'.fail2ban_menu_hint());
 }
 
@@ -153,4 +165,5 @@ else {
 	if(rename($old, $target) && $installer->enable_files($name)) fwrite(STDERR, "The update failed, the previous version was restored.\n");
 }
 fail2ban_install_jail($ok);
+fail2ban_report($ok);
 fail2ban_finish($ok, ($same ? 'Version '.$version.' was already installed, its files were restored.' : 'Updated to version '.$version.'.').fail2ban_menu_hint());
