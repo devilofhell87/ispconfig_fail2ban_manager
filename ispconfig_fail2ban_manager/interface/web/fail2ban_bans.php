@@ -188,8 +188,9 @@ foreach(array('bans' => $rows, 'permanent' => $permanent_rows) as $list => $list
 }
 
 //* Latest jobs
+$users = array_column((array)$app->db->queryAllRecords('SELECT userid, username FROM sys_user'), 'username', 'userid');
 $jobs = array();
-foreach($app->db->queryAllRecords("SELECT server_id, tstamp, action_type, action_param, action_state, response FROM sys_remoteaction WHERE action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND (response IS NULL OR response != 'hidden') ORDER BY action_id DESC LIMIT 0,1000") as $job) {
+foreach($app->db->queryAllRecords("SELECT sys_userid, server_id, tstamp, action_type, action_param, action_state, response FROM sys_remoteaction WHERE action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND (response IS NULL OR response != 'hidden') ORDER BY action_id DESC LIMIT 0,1000") as $job) {
 	$param = json_decode($job['action_param'], true);
 	if(!is_array($param)) continue;
 	$result = 'result_'.$job['response'].'_txt';
@@ -203,12 +204,13 @@ foreach($app->db->queryAllRecords("SELECT server_id, tstamp, action_type, action
 		'address' => $param['ip'],
 		'server' => isset($servers[$job['server_id']]) ? $servers[$job['server_id']]['name'] : '#'.$job['server_id'],
 		'jail' => $param['jail'] == '*' ? $wb['all_jails_txt'] : $ui->jailLabel($param['jail'], $wb),
+		'user' => isset($users[$job['sys_userid']]) ? $users[$job['sys_userid']] : '#'.$job['sys_userid'],
 		'class' => $classes[$job['action_state']],
 		'running' => $job['action_state'] == 'pending' ? 1 : 0,
 		'result' => $wb[$result]
 	);
 }
-$jobs = $ui->page('jobs', 'monitor/fail2ban_bans.php', array('time', 'action', 'ip', 'server', 'jail', 'result'), array('time', 'desc'), $jobs);
+$jobs = $ui->page('jobs', 'monitor/fail2ban_bans.php', array('time', 'action', 'ip', 'server', 'jail', 'user', 'result'), array('time', 'desc'), $jobs);
 foreach($jobs as $key => $job) {
 	$jobs[$key]['time'] = date($date_format, $job['time']);
 	$jobs[$key]['ip'] = $job['address'] === '*' ? $wb['all_addresses_txt'] : $ui->esc($job['address']);
@@ -216,6 +218,7 @@ foreach($jobs as $key => $job) {
 	$jobs[$key]['link_log'] = $ui->logLink($job['address']);
 	$jobs[$key]['server'] = $ui->esc($job['server']);
 	$jobs[$key]['jail'] = $ui->esc($job['jail']);
+	$jobs[$key]['user'] = $ui->esc($job['user']);
 }
 
 $all_servers = array(0 => $wb['all_servers_txt']) + $server_names;

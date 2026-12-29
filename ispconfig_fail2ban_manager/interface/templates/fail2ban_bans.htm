@@ -119,12 +119,13 @@
 	<table class="table">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th {tmpl_var name='head_jobs_time'} style="width:17%">{tmpl_var name='time_txt'}</th>
+				<th {tmpl_var name='head_jobs_time'} style="width:15.5%">{tmpl_var name='time_txt'}</th>
 				<th {tmpl_var name='head_jobs_action'} style="width:9%">{tmpl_var name='action_txt'}</th>
-				<th {tmpl_var name='head_jobs_ip'} style="width:17%">{tmpl_var name='ip_txt'}</th>
-				<th {tmpl_var name='head_jobs_server'} style="width:19%">{tmpl_var name='server_txt'}</th>
-				<th {tmpl_var name='head_jobs_jail'} style="width:14%">{tmpl_var name='jail_txt'}</th>
-				<th {tmpl_var name='head_jobs_result'} style="width:14%">{tmpl_var name='result_txt'}</th>
+				<th {tmpl_var name='head_jobs_ip'} style="width:14%">{tmpl_var name='ip_txt'}</th>
+				<th {tmpl_var name='head_jobs_server'} style="width:16%">{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_jobs_jail'} style="width:13%">{tmpl_var name='jail_txt'}</th>
+				<th {tmpl_var name='head_jobs_user'} style="width:9%">{tmpl_var name='requested_by_txt'}</th>
+				<th {tmpl_var name='head_jobs_result'} style="width:14.5%">{tmpl_var name='result_txt'}</th>
 				<th class="text-right">{tmpl_var name='limit_jobs'}</th>
 			</tr>
 		</thead>
@@ -137,16 +138,17 @@
 					<td>{tmpl_var name='ip'}</td>
 					<td>{tmpl_var name='server'}</td>
 					<td>{tmpl_var name='jail'}</td>
+					<td title="{tmpl_var name='user'}">{tmpl_var name='user'}</td>
 					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}"><tmpl_if name="running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i> </tmpl_if>{tmpl_var name='result'}</span></td>
 					<td class="text-right"><tmpl_if name="has_log"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" aria-label="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});"><i class="bi bi-clock-history" aria-hidden="true"></i></button></tmpl_if></td>
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr class="tbl_row_noresults"><td colspan="7">{tmpl_var name='no_jobs_txt'}</td></tr>
+				<tr class="tbl_row_noresults"><td colspan="8">{tmpl_var name='no_jobs_txt'}</td></tr>
 			</tmpl_if>
 		</tbody>
 		<tfoot>
-			<tr><td colspan="7">{tmpl_var name='paging_jobs'}</td></tr>
+			<tr><td colspan="8">{tmpl_var name='paging_jobs'}</td></tr>
 		</tfoot>
 	</table>
 </div>

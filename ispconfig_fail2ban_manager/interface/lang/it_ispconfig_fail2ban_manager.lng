@@ -144,3 +144,5 @@ $wb['whitelist_add_txt'] = 'Aggiungi alla whitelist';
 $wb['no_whitelist_found_txt'] = 'Nessuna voce trovata.';
 $wb['unban_permanent_desc_txt'] = 'Rimuove tutti i ban permanenti sui server selezionati. Gli altri ban restano.';
 $wb['ban_new_txt'] = 'Aggiungi nuovo indirizzo';
+$wb['created_by_txt'] = 'Aggiunto da';
+$wb['requested_by_txt'] = 'Utente';

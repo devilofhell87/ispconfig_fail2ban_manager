@@ -40,17 +40,18 @@ foreach($app->db->queryAllRecords('SELECT * FROM ispconfig_fail2ban_manager_whit
 		'server' => isset($server_names[$row['server_id']]) ? $server_names[$row['server_id']] : '#'.$row['server_id'],
 		'note' => (string)$row['note'],
 		'created' => (int)$row['created'],
-		'created_by' => $row['created_by']
+		'created_by' => (string)$row['created_by']
 	);
 }
 
 $records = array();
-foreach($ui->page('whitelist', 'monitor/fail2ban_whitelist.php', array('ip', 'server', 'note', 'created'), array('ip', 'asc'), $rows) as $row) {
+foreach($ui->page('whitelist', 'monitor/fail2ban_whitelist.php', array('ip', 'server', 'note', 'created', 'created_by'), array('ip', 'asc'), $rows) as $row) {
 	$records[] = array(
 		'ip' => $ui->esc($row['address']),
 		'server' => $ui->esc($row['server']),
 		'note' => $ui->esc($row['note']),
-		'created' => $ui->esc(date('Y-m-d', $row['created']).' '.$row['created_by']),
+		'created' => date('Y-m-d', $row['created']),
+		'created_by' => $row['created_by'] != '' ? $ui->esc($row['created_by']) : '-',
 		'link' => $ui->escJs('monitor/fail2ban_whitelist.php?do=delete&whitelist_id='.$row['id']),
 		'confirm' => $ui->escJs(sprintf($wb['confirm_whitelist_delete_txt'], $row['address']))
 	);

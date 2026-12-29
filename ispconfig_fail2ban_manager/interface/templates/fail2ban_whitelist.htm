@@ -10,16 +10,18 @@
 	<table class="table">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th {tmpl_var name='head_whitelist_ip'}>{tmpl_var name='ip_net_txt'}</th>
+				<th {tmpl_var name='head_whitelist_ip'}>{tmpl_var name='ip_txt'}</th>
 				<th {tmpl_var name='head_whitelist_server'}>{tmpl_var name='server_txt'}</th>
 				<th {tmpl_var name='head_whitelist_note'}>{tmpl_var name='note_txt'}</th>
 				<th {tmpl_var name='head_whitelist_created'}>{tmpl_var name='created_txt'}</th>
+				<th {tmpl_var name='head_whitelist_created_by'}>{tmpl_var name='created_by_txt'}</th>
 				<th class="small-col text-right">{tmpl_var name='limit_whitelist'}</th>
 			</tr>
 			<tr>
 				<td><input class="form-control" type="text" name="search_ip" placeholder="{tmpl_var name='search_ip_txt'}" value="{tmpl_var name='search_ip'}" aria-label="{tmpl_var name='ip_net_txt'}" /></td>
 				<td><select class="form-control" name="search_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='search_server'}</select></td>
 				<td><input class="form-control" type="text" name="search_note" value="{tmpl_var name='search_note'}" aria-label="{tmpl_var name='note_txt'}" /></td>
+				<td>&nbsp;</td>
 				<td>&nbsp;</td>
 				<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" name="Filter" id="Filter" value="1" title="{tmpl_var name='filter_txt'}" data-submit-form="pageForm" data-form-action="monitor/fail2ban_whitelist.php"><span class="icon icon-filter"></span></button></td>
 			</tr>
@@ -32,15 +34,16 @@
 					<td>{tmpl_var name='server'}</td>
 					<td>{tmpl_var name='note'}</td>
 					<td>{tmpl_var name='created'}</td>
+					<td>{tmpl_var name='created_by'}</td>
 					<td class="text-right"><button type="button" class="btn btn-default formbutton-danger formbutton-narrow" title="{tmpl_var name='delete_txt'}" onclick="fail2banSubmit({tmpl_var name='link'}, {tmpl_var name='confirm'});"><span class="icon icon-delete"></span></button></td>
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr class="tbl_row_noresults"><td colspan="5">{tmpl_var name='empty'}</td></tr>
+				<tr class="tbl_row_noresults"><td colspan="6">{tmpl_var name='empty'}</td></tr>
 			</tmpl_if>
 		</tbody>
 		<tfoot>
-			<tr><td colspan="5">{tmpl_var name='paging_whitelist'}</td></tr>
+			<tr><td colspan="6">{tmpl_var name='paging_whitelist'}</td></tr>
 		</tfoot>
 	</table>
 </div>

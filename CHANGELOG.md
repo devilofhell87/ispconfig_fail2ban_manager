@@ -15,6 +15,8 @@
 - A permanent ban replaces the bans of the address in the other jails of the server. Existing duplicates are lifted too.
 - The button for a permanent ban is now above the list **Permanent bans**, which has a filter.
 - The form **Unban addresses** is gone, the bin of an address does the same.
+- **Latest jobs** shows the user who requested a ban or unban, the **Whitelist** shows who added an entry in a column of
+  its own.
 - The page **Address log** is called **Activity**. Its table says which address and which servers it is waiting for.
 
 ## 1.10.0 - 2026-12-29
