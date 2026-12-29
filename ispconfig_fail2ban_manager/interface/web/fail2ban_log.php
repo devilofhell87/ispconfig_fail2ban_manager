@@ -22,7 +22,7 @@ $search = preg_match('/^[0-9a-f]{16}$/D', $ui->input('search')) ? $ui->input('se
 
 //* sorting and the number of rows only change the view of the same search
 $do = $ui->input('do');
-if(($do == 'search' || ($do == 'filter' && $log_ip != '' && !$ui->isView())) && $_SERVER['REQUEST_METHOD'] == 'POST') {
+if(($do == 'search' || ($do == 'filter' && $log_ip != '' && !$ui->isView('log'))) && $_SERVER['REQUEST_METHOD'] == 'POST') {
 	$app->auth->csrf_token_check();
 
 	$search = '';

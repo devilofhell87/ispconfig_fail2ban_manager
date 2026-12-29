@@ -12,7 +12,7 @@ class ispconfig_fail2ban_manager_ui {
 	private $infrastructure = null;
 	private $pending = null;
 	private $problem = '';
-	private $limit = null;
+	private $limits = array();
 	private $limit_changed = false;
 
 	/** Access check and language file, returns the texts */
@@ -294,23 +294,38 @@ class ispconfig_fail2ban_manager_ui {
 		return $msg;
 	}
 
-	/** Rows per page, the same setting as in the other lists of the panel */
-	private function limit() {
-		if($this->limit !== null) return $this->limit;
-		$old = !empty($_SESSION['search']['limit']) ? (int)$_SESSION['search']['limit'] : 15;
-		$new = (int)$this->input('search_limit');
-		$this->limit = $new > 0 ? $new : $old;
-		$this->limit_changed = ($this->limit != $old);
-		if($this->limit_changed) {
-			$_SESSION['search']['limit'] = $this->limit;
-			unset($_SESSION['fail2ban_page']);
+	/**
+	 * Rows per page. The main list of a page shares the setting of all lists of the panel, the lists below it
+	 * have one of their own.
+	 */
+	private function limit($list) {
+		global $app;
+
+		if(isset($this->limits[$list])) return $this->limits[$list];
+		$own = in_array($list, array('permanent', 'jobs'), true);
+		if($own) $old = isset($_SESSION['fail2ban_limit'][$list]) ? $_SESSION['fail2ban_limit'][$list] : 15;
+		else $old = !empty($_SESSION['search']['limit']) ? (int)$_SESSION['search']['limit'] : 15;
+		$new = (int)$this->input($own ? 'search_limit_'.$list : 'search_limit');
+		$limit = $new > 0 ? $new : $old;
+		if($limit != $old) {
+			$this->limit_changed = true;
+			if($own) {
+				$_SESSION['fail2ban_limit'][$list] = $limit;
+				unset($_SESSION['fail2ban_page'][$list]);
+			} else {
+				$_SESSION['search']['limit'] = $limit;
+				unset($_SESSION['fail2ban_page']);
+			}
 		}
-		return $this->limit;
+		$name = $own ? 'search_limit_'.$list : 'search_limit';
+		$options = array(5 => '5', 15 => '15', 25 => '25', 50 => '50', 100 => '100', 999999999 => 'all');
+		$app->tpl->setVar('limit_'.$list, '<select name="'.$name.'" class="search_limit" style="width: 60px;">'.$this->options($options, $limit).'</select>');
+		return $this->limits[$list] = $limit;
 	}
 
-	/** True when the page was only sorted or got another number of rows */
-	public function isView() {
-		$this->limit();
+	/** True when the list was only sorted or got another number of rows */
+	public function isView($list) {
+		$this->limit($list);
 		return $this->limit_changed || $this->input('orderby') != '';
 	}
 
@@ -329,12 +344,12 @@ class ispconfig_fail2ban_manager_ui {
 	/**
 	 * One page of a list, sorted by the column that was clicked. $rows = list of arrays with one value to sort by
 	 * for each of the $columns, $sort = column and direction until one is clicked.
-	 * Sets paging_<list>, search_limit and the attributes of the column heads, head_<list>_<column>.
+	 * Sets paging_<list>, limit_<list> and the attributes of the column heads, head_<list>_<column>.
 	 */
 	public function page($list, $file, $columns, $sort, $rows, $params = '') {
 		global $app;
 
-		$limit = $this->limit();
+		$limit = $this->limit($list);
 		if(isset($_SESSION['fail2ban_sort'][$list])) $sort = $_SESSION['fail2ban_sort'][$list];
 		$clicked = strpos($this->input('orderby'), $list.'_') === 0 ? substr($this->input('orderby'), strlen($list) + 1) : '';
 		if(in_array($clicked, $columns, true)) {
@@ -345,6 +360,9 @@ class ispconfig_fail2ban_manager_ui {
 		//* equal rows keep their order
 		$keys = array_keys($rows);
 		usort($keys, function($a, $b) use ($rows, $by, $direction) {
+			//* rows with 'first' stay on top
+			$first = (int)!empty($rows[$b]['first']) <=> (int)!empty($rows[$a]['first']);
+			if($first != 0) return $first;
 			$x = $rows[$a][$by];
 			$y = $rows[$b][$by];
 			$order = is_int($x) && is_int($y) ? $x <=> $y : strcasecmp($x, $y);
@@ -364,11 +382,6 @@ class ispconfig_fail2ban_manager_ui {
 		foreach($columns as $column) {
 			$app->tpl->setVar('head_'.$list.'_'.$column, 'data-column="'.$list.'_'.$column.'"'.($column == $by ? ' data-ordered="'.$direction.'"' : ''));
 		}
-		$options = '';
-		foreach(array(5 => '5', 15 => '15', 25 => '25', 50 => '50', 100 => '100', 999999999 => 'all') as $value => $label) {
-			$options .= '<option value="'.$value.'"'.($value == $limit ? ' selected="selected"' : '').'>'.$label.'</option>';
-		}
-		$app->tpl->setVar('search_limit', '<select name="search_limit" class="search_limit" style="width: 60px;">'.$options.'</select>');
 
 		$result = array();
 		foreach(array_slice($keys, $page * $limit, $limit) as $key) $result[] = $rows[$key];

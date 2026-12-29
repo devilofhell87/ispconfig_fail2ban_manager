@@ -20,8 +20,6 @@ $classes = array('current' => 'success', 'available' => 'warning', 'required' =>
 $fail2ban = array('ok' => 'fail2ban_running_txt', 'down' => 'fail2ban_down_txt', 'not_installed' => 'fail2ban_missing_txt');
 
 $servers = $ui->servers();
-//* the master first, the others stay sorted by name
-uasort($servers, function($a, $b) { return (int)!empty($b['data']['master']) <=> (int)!empty($a['data']['master']); });
 $msg = '';
 $error = '';
 $do = $_SERVER['REQUEST_METHOD'] == 'POST' ? $ui->input('do') : '';
@@ -79,10 +77,11 @@ if($do == 'update') {
 $is_new = version_compare($latest, fail2ban_net::VERSION, '>');
 if($do == 'check' && $error == '' && !$is_new) $msg = sprintf($wb['check_current_txt'], $latest);
 
+$filter = $ui->filter('versions', array('search_name'));
 $records = array();
 $refresh = false;
 foreach($servers as $id => $server) {
-	$record = array('server' => $ui->esc($server['name']), 'version' => '-', 'class' => 'danger', 'state' => $wb['version_none_txt'],
+	$record = array('first' => 0, 'server' => $server['name'], 'number' => '', 'created' => $server['created'], 'version' => '-', 'class' => 'danger', 'state' => $wb['version_none_txt'],
 		'fail2ban' => '-', 'reported' => '-', 'can_update' => isset($can_update[$id]) ? 1 : 0,
 		'link_update' => $ui->escJs('monitor/fail2ban_versions.php?do=update&server='.$id),
 		'confirm_update' => $ui->escJs(sprintf($wb['confirm_update_txt'], $server['name'])));
@@ -90,7 +89,9 @@ foreach($servers as $id => $server) {
 		$version = $ui->version($server);
 		$state = fail2ban_net::updateState($version, $latest);
 		$status = $server['data']['status'];
-		$record['is_master'] = empty($server['data']['master']) ? 0 : 1;
+		$record['is_master'] = $record['first'] = empty($server['data']['master']) ? 0 : 1;
+		//* 1.10.0 is newer than 1.9.1
+		$record['number'] = $version != '' ? vsprintf('%04d%04d%04d', array_pad(array_map('intval', explode('.', $version)), 3, 0)) : '';
 		$record['version'] = $version != '' ? $ui->esc($version) : $wb['version_unknown_txt'];
 		$record['class'] = $classes[$state];
 		$record['state'] = $ui->esc(sprintf($wb['version_'.$state.'_txt'], $latest));
@@ -112,8 +113,11 @@ foreach($servers as $id => $server) {
 			}
 		}
 	}
-	$records[] = $record;
+	if($filter['search_name'] == '' || stripos($server['name'], $filter['search_name']) !== false) $records[] = $record;
 }
+$records = $ui->page('versions', 'monitor/fail2ban_versions.php', array('server', 'number', 'state', 'fail2ban', 'created'), array('server', 'asc'), $records);
+foreach($records as $key => $record) $records[$key]['server'] = $ui->esc($record['server']);
+$app->tpl->setVar('search_name', $ui->esc($filter['search_name']));
 $app->tpl->setLoop('records', $records);
 $app->tpl->setVar('msg', $ui->esc($msg));
 $app->tpl->setVar('error', $ui->esc($error));

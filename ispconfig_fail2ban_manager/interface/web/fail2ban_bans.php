@@ -152,7 +152,7 @@ foreach(array_merge($rows, $permanent_rows) as $row) {
 
 //* Latest jobs
 $jobs = array();
-foreach($app->db->queryAllRecords("SELECT server_id, tstamp, action_type, action_param, action_state, response FROM sys_remoteaction WHERE action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND (response IS NULL OR response != 'hidden') ORDER BY action_id DESC LIMIT 0,30") as $job) {
+foreach($app->db->queryAllRecords("SELECT server_id, tstamp, action_type, action_param, action_state, response FROM sys_remoteaction WHERE action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND (response IS NULL OR response != 'hidden') ORDER BY action_id DESC LIMIT 0,1000") as $job) {
 	$param = json_decode($job['action_param'], true);
 	if(!is_array($param)) continue;
 	$result = 'result_'.$job['response'].'_txt';
@@ -160,17 +160,25 @@ foreach($app->db->queryAllRecords("SELECT server_id, tstamp, action_type, action
 	elseif(!isset($wb[$result])) $result = ($job['action_state'] == 'ok') ? 'result_done_txt' : 'result_failed_txt';
 	$classes = array('ok' => 'success', 'warning' => 'warning', 'error' => 'danger', 'pending' => 'info');
 	$jobs[] = array(
-		'time' => date($date_format, $job['tstamp']),
+		'time' => (int)$job['tstamp'],
 		'action' => $wb[$job['action_type'] == 'ispconfig_fail2ban_manager_ban' ? 'ban_txt' : 'unban_txt'],
-		'ip' => $param['ip'] === '*' ? $wb['all_addresses_txt'] : $ui->esc($param['ip']),
-		'has_log' => $param['ip'] === '*' ? 0 : 1,
-		'server' => $ui->esc(isset($servers[$job['server_id']]) ? $servers[$job['server_id']]['name'] : '#'.$job['server_id']),
-		'jail' => $param['jail'] == '*' ? $wb['all_jails_txt'] : $ui->esc($ui->jailLabel($param['jail'], $wb)),
-		'link_log' => $ui->logLink($param['ip']),
+		'ip' => $ui->sortIp($param['ip']),
+		'address' => $param['ip'],
+		'server' => isset($servers[$job['server_id']]) ? $servers[$job['server_id']]['name'] : '#'.$job['server_id'],
+		'jail' => $param['jail'] == '*' ? $wb['all_jails_txt'] : $ui->jailLabel($param['jail'], $wb),
 		'class' => $classes[$job['action_state']],
 		'running' => $job['action_state'] == 'pending' ? 1 : 0,
 		'result' => $wb[$result]
 	);
+}
+$jobs = $ui->page('jobs', 'monitor/fail2ban_bans.php', array('time', 'action', 'ip', 'server', 'jail', 'result'), array('time', 'desc'), $jobs);
+foreach($jobs as $key => $job) {
+	$jobs[$key]['time'] = date($date_format, $job['time']);
+	$jobs[$key]['ip'] = $job['address'] === '*' ? $wb['all_addresses_txt'] : $ui->esc($job['address']);
+	$jobs[$key]['has_log'] = $job['address'] === '*' ? 0 : 1;
+	$jobs[$key]['link_log'] = $ui->logLink($job['address']);
+	$jobs[$key]['server'] = $ui->esc($job['server']);
+	$jobs[$key]['jail'] = $ui->esc($job['jail']);
 }
 
 $all_servers = array(0 => $wb['all_servers_txt']) + $server_names;

@@ -35,7 +35,7 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 
 - Addresses and networks that are never banned, for all servers or for a single one, with a note.
 
-**Address log**
+**Activity**
 
 - Searches the fail2ban logs of all servers, or of one, for an address: why and when it was banned and
   unbanned. Works for addresses that are no longer banned and includes rotated log files.
@@ -75,7 +75,7 @@ whitelist, each server talks to its own fail2ban.
   only read. Each server adds the entries to its running jails with `addignoreip` and lifts existing
   bans of these addresses.
 
-- **Address log:** a search is a job like a ban. Each server looks through its own log files and returns
+- **Activity:** a search is a job like a ban. Each server looks through its own log files and returns
   only the matching lines. The results are deleted by a later search once they are a day old.
 
 Everything uses the database connection ISPConfig already has. No SSH access, open ports or extra
@@ -105,7 +105,7 @@ you install it everywhere.
   configuration. By default all ports are blocked.
 - Each server reports at most the newest 10,000 bans per jail. Unbanning by address also works for bans that are not listed.
 
-- The address log reaches back as far as the log files kept on the server (see `logrotate`), and shows the
+- The page Activity reaches back as far as the log files kept on the server (see `logrotate`), and shows the
   newest 300 entries per server. It reads plain and `.gz` files. fail2ban has to write to
   a log file, not to syslog or the systemd journal.
 - The complete, unfiltered log of a server is in ISPConfig itself: **Monitor > Logfiles > fail2ban-Log**.

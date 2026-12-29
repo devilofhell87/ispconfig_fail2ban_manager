@@ -5,8 +5,10 @@
 ### Changed
 
 - Everything that waits for a server shows the turning cog of ISPConfig: updates, the latest jobs, the bin of a ban
-  and the address log.
-- **Address log:** the table says which address and which servers it is waiting for.
+  and the search in the logs.
+- **Permanent bans, Latest jobs and Updates:** also with a number of rows, pages and sorting. Updates has a filter for
+  the server.
+- The page **Address log** is called **Activity**. Its table says which address and which servers it is waiting for.
 
 ## 1.10.0 - 2026-12-29
 

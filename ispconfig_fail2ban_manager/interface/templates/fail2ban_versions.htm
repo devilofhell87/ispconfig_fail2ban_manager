@@ -12,15 +12,21 @@
 
 <div class="table-wrapper marginTop15">
 	<table class="table">
-		<thead class="dark">
+		<thead class="dark form-group-sm">
 			<tr>
 				<th style="width:4%">&nbsp;</th>
-				<th style="width:22%">{tmpl_var name='server_txt'}</th>
-				<th style="width:13%">{tmpl_var name='version_txt'}</th>
-				<th style="width:24%">{tmpl_var name='state_txt'}</th>
-				<th style="width:11%">fail2ban</th>
-				<th style="width:15%">{tmpl_var name='reported_txt'}</th>
-				<th class="text-right">&nbsp;</th>
+				<th {tmpl_var name='head_versions_server'} style="width:22%">{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_versions_number'} style="width:13%">{tmpl_var name='version_txt'}</th>
+				<th {tmpl_var name='head_versions_state'} style="width:22%">{tmpl_var name='state_txt'}</th>
+				<th {tmpl_var name='head_versions_fail2ban'} style="width:11%">fail2ban</th>
+				<th {tmpl_var name='head_versions_created'} style="width:15%">{tmpl_var name='reported_txt'}</th>
+				<th class="text-right">{tmpl_var name='limit_versions'}</th>
+			</tr>
+			<tr>
+				<td>&nbsp;</td>
+				<td><input class="form-control" type="text" name="search_name" value="{tmpl_var name='search_name'}" aria-label="{tmpl_var name='server_txt'}" /></td>
+				<td colspan="4">&nbsp;</td>
+				<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" name="Filter" id="Filter" value="1" title="{tmpl_var name='filter_txt'}" data-submit-form="pageForm" data-form-action="monitor/fail2ban_versions.php"><span class="icon icon-filter"></span></button></td>
 			</tr>
 		</thead>
 		<tbody>
@@ -40,6 +46,9 @@
 				<tr class="tbl_row_noresults"><td colspan="7">{tmpl_var name='no_servers_txt'}</td></tr>
 			</tmpl_if>
 		</tbody>
+		<tfoot>
+			<tr><td colspan="7">{tmpl_var name='paging_versions'}</td></tr>
+		</tfoot>
 	</table>
 </div>
 {tmpl_var name='fail2ban_script'}
