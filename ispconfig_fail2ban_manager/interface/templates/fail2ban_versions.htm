@@ -10,6 +10,8 @@
 <p><span class="text-{tmpl_var name='summary_class'}"><i class="fa {tmpl_var name='summary_icon'}" aria-hidden="true"></i> {tmpl_var name='summary'}</span></p>
 <button type="button" class="btn btn-default formbutton-success" id="fail2ban_update_all"<tmpl_unless name="can_update_any"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=update&server=0', {tmpl_var name='confirm_update_all'});">{tmpl_var name='update_all_txt'}</button>
 
+<!-- what the icons of the rows mean -->
+<p class="marginTop15 clearfix"><span class="pull-right text-muted"><span style="white-space:nowrap"><i class="fa fa-star text-warning" aria-hidden="true"></i> Master</span> &nbsp;&nbsp; <span style="white-space:nowrap"><i class="bi bi-cloud-download" aria-hidden="true"></i> {tmpl_var name='update_txt'}</span> &nbsp;&nbsp; <span style="white-space:nowrap"><i class="fa fa-cog" aria-hidden="true"></i> {tmpl_var name='update_running_txt'}</span></span></p>
 <div class="table-wrapper marginTop15">
 	<table class="table">
 		<thead class="dark form-group-sm">

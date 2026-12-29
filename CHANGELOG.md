@@ -5,7 +5,7 @@
 ### Changed
 
 - The buttons at the end of a row are icons with a title, like in the other lists of ISPConfig: shield (whitelist),
-  clock (activity), bin (unban) and cloud (update).
+  clock (activity), bin (unban) and cloud (update). A legend above the list explains them.
 - The icon of a pressed button turns into the turning cog of ISPConfig. Buttons for bans keep it until the servers are
   done, the latest jobs, updates and the search in the logs show it too.
 - **Permanent bans, Latest jobs and Updates:** also with a number of rows, pages and sorting. Updates has a filter for

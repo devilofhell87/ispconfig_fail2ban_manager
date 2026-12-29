@@ -8,7 +8,8 @@
 
 <button type="button" class="btn btn-default formbutton-danger fail2ban-selected" data-table="bans" disabled="disabled"><tmpl_if name="unban_bans_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_selected_txt'}</button>
 <button type="button" class="btn btn-default formbutton-danger"<tmpl_if name="all_waiting"> disabled="disabled" title="{tmpl_var name='result_pending_txt'}"</tmpl_if> data-load-content="monitor/fail2ban_edit.php?form=unban_all"><tmpl_if name="unban_all_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_all_txt'}</button>
-<p class="marginTop15">{tmpl_var name='summary'}</p>
+<!-- what the icons of the rows mean -->
+<p class="marginTop15"><span class="pull-right text-muted"><span style="white-space:nowrap"><i class="bi bi-shield-check" aria-hidden="true"></i> {tmpl_var name='whitelist_head_txt'}</span> &nbsp;&nbsp; <span style="white-space:nowrap"><i class="bi bi-clock-history" aria-hidden="true"></i> {tmpl_var name='log_head_txt'}</span> &nbsp;&nbsp; <span style="white-space:nowrap"><span class="icon icon-delete"></span> {tmpl_var name='unban_txt'}</span> &nbsp;&nbsp; <span style="white-space:nowrap"><i class="fa fa-cog" aria-hidden="true"></i> {tmpl_var name='result_pending_txt'}</span></span>{tmpl_var name='summary'}</p>
 <div class="table-wrapper marginTop15">
 	<table class="table">
 		<thead class="dark form-group-sm">
