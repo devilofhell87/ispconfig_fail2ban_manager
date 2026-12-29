@@ -6,15 +6,16 @@
 <tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
 <tmpl_if name="by_hand"><div class="alert alert-warning">{tmpl_var name='by_hand'}</div></tmpl_if>
 
-<p>{tmpl_var name='description'} &nbsp; <button type="button" class="btn btn-default formbutton-default" id="fail2ban_check" onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=check');">{tmpl_var name='check_txt'}</button></p>
+<p>{tmpl_var name='description'} &nbsp; <button type="button" class="btn btn-default formbutton-default" id="fail2ban_check" onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=check');">{tmpl_var name='check_txt'}</button><tmpl_if name="new_version"> &nbsp; <span class="text-warning"><i class="fa fa-gift" aria-hidden="true"></i> {tmpl_var name='new_version'}</span></tmpl_if><tmpl_if name="no_release"> &nbsp; {tmpl_var name='no_release'}</tmpl_if></p>
 <p><span class="text-{tmpl_var name='summary_class'}"><i class="fa {tmpl_var name='summary_icon'}" aria-hidden="true"></i> {tmpl_var name='summary'}</span></p>
 
 <div class="table-wrapper marginTop15">
 	<table class="table">
 		<thead class="dark">
 			<tr>
-				<th style="width:25%">{tmpl_var name='server_txt'}</th>
-				<th style="width:14%">{tmpl_var name='version_txt'}</th>
+				<th style="width:4%">&nbsp;</th>
+				<th style="width:22%">{tmpl_var name='server_txt'}</th>
+				<th style="width:13%">{tmpl_var name='version_txt'}</th>
 				<th style="width:24%">{tmpl_var name='state_txt'}</th>
 				<th style="width:11%">fail2ban</th>
 				<th style="width:15%">{tmpl_var name='reported_txt'}</th>
@@ -25,7 +26,8 @@
 			<tmpl_if name="records">
 			<tmpl_loop name="records">
 				<tr>
-					<td style="white-space:normal">{tmpl_var name='server'} <tmpl_if name="is_master"><i class="fa fa-star text-warning" role="img" title="Master" aria-label="Master"></i></tmpl_if></td>
+					<td class="text-right"><tmpl_if name="is_master"><i class="fa fa-star text-warning" role="img" title="Master" aria-label="Master"></i></tmpl_if></td>
+					<td style="white-space:normal">{tmpl_var name='server'}</td>
 					<td>{tmpl_var name='version'}</td>
 					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}">{tmpl_var name='state'}</span></td>
 					<td>{tmpl_var name='fail2ban'}</td>
@@ -34,7 +36,7 @@
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr><td colspan="6">{tmpl_var name='no_servers_txt'}</td></tr>
+				<tr><td colspan="7">{tmpl_var name='no_servers_txt'}</td></tr>
 			</tmpl_if>
 		</tbody>
 	</table>

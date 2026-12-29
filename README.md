@@ -40,7 +40,7 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 - Searches the fail2ban logs of all servers, or of one, for an address: why and when it was banned and
   unbanned. Works for addresses that are no longer banned and includes rotated log files.
 
-**Versions**
+**Updates**
 
 - Shows the version of the extension on every server and which ones have to be updated.
 - Updates one server or all of them to the latest release, see [Updates](#updates).

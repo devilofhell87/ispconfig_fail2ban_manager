@@ -75,7 +75,9 @@ if($do == 'update') {
 	$updates = $ui->updates();
 }
 
-if($do == 'check' && $error == '') $msg = sprintf($wb[$outdated ? 'check_available_txt' : 'check_current_txt'], $latest);
+//* a new version shows next to the button
+$is_new = version_compare($latest, fail2ban_net::VERSION, '>');
+if($do == 'check' && $error == '' && !$is_new) $msg = sprintf($wb['check_current_txt'], $latest);
 
 $records = array();
 $refresh = false;
@@ -114,7 +116,9 @@ foreach($servers as $id => $server) {
 $app->tpl->setLoop('records', $records);
 $app->tpl->setVar('msg', $ui->esc($msg));
 $app->tpl->setVar('error', $ui->esc($error));
-$app->tpl->setVar('description', $ui->esc(sprintf($wb[$release != '' ? 'versions_desc_txt' : 'versions_no_release_txt'], $latest)));
+$app->tpl->setVar('description', $ui->esc(sprintf($wb['versions_desc_txt'], fail2ban_net::VERSION)));
+$app->tpl->setVar('new_version', $is_new ? $ui->esc(sprintf($wb['versions_new_txt'], $latest)) : '');
+$app->tpl->setVar('no_release', $release == '' && !$is_new ? $wb['versions_no_release_txt'] : '');
 $app->tpl->setVar('summary', $ui->esc($outdated ? sprintf($wb['versions_outdated_txt'], $outdated) : $wb['versions_all_current_txt']));
 $app->tpl->setVar('summary_class', $outdated ? 'warning' : 'success');
 $app->tpl->setVar('summary_icon', $outdated ? 'fa-arrow-circle-up' : 'fa-check-circle');

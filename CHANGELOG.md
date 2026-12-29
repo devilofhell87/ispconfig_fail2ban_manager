@@ -4,12 +4,13 @@
 
 ### Added
 
-- **Versions:** the button **Check for updates** asks GitHub for the latest release right away.
+- The button **Check for updates** asks GitHub for the latest release right away.
 
 ### Changed
 
-- **Versions:** the master comes first and has a star.
-- **Versions:** latest version, button and a summary for all servers at the top of the page.
+- The page **Versions** is called **Updates**.
+- Current version, new version and a summary for all servers are at the top of the page.
+- The master comes first in the list and has a star.
 
 ## 1.9.1 - 2026-12-29
 
