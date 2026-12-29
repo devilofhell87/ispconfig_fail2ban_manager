@@ -5,6 +5,8 @@
 ### Added
 
 - The button **Check for updates** asks GitHub for the latest release right away.
+- Buttons that remove something look like in the lists of ISPConfig: red with a bin, above their list, and only the
+  bin at the end of a row.
 - A message on the home page of the panel and an email tell administrators about a new version.
 
 ### Changed

@@ -19,7 +19,7 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 
   | Action | Effect |
   |---|---|
-  | Unban | Lifts the ban in this jail on this server |
+  | Bin | Unban: lifts the ban in this jail on this server |
   | Whitelist | Lifts all its bans and adds the address to the whitelist of all servers |
   | Log | Shows the log entries of the address on all servers |
 
@@ -87,7 +87,7 @@ A manual ban is refused for the address you are connected from, for addresses of
 whitelisted addresses and for networks larger than /16 (IPv4) or /32 (IPv6).
 
 A job is not queued twice: a ban is refused while the address is already banned permanently or the same
-job is still waiting, and the Unban button of a ban is disabled while an unban is waiting.
+job is still waiting, and the bin of a ban is disabled while an unban is waiting.
 
 ## Requirements
 
