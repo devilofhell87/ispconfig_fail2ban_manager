@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.2 - 2026-12-29
+
+### Fixed
+
+- The pages could no longer be scrolled when **Updates** was loaded again or left while the changelog was open.
+- **Updates** does not load again by itself while the changelog is open.
+
 ## 1.10.1 - 2026-12-29
 
 ### Changed

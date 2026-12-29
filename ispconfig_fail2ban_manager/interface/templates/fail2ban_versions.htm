@@ -56,7 +56,7 @@
 {tmpl_var name='fail2ban_script'}
 
 <!-- the popup of ISPConfig. Its body has no class modal-body, themes with an own list of jobs empty that one. -->
-<div class="modal fade" id="fail2ban_changelog" tabindex="-1" role="dialog" aria-labelledby="fail2ban_changelog_title">
+<div class="modal" id="fail2ban_changelog" tabindex="-1" role="dialog" aria-labelledby="fail2ban_changelog_title">
 	<div class="modal-dialog modal-lg" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -73,16 +73,21 @@
 </div>
 <script type="text/javascript">
 (function() {
-	//* outside of the page, or its backdrop covers it. One of an earlier visit is removed.
-	$('body > #fail2ban_changelog').remove();
-	var popup = $('#fail2ban_changelog').appendTo('body'), text = $('#fail2ban_changelog_text'), more = $('#fail2ban_changelog_all'), loaded = null;
+	//* outside of the page, or its backdrop covers it
+	var button = $('#fail2ban_changelog_button'), popup = $('#pageContent #fail2ban_changelog').appendTo('body'), text = popup.find('#fail2ban_changelog_text'), more = popup.find('#fail2ban_changelog_all'), loaded = null;
+	//* an open popup keeps the page from scrolling: it has to be closed, not only removed, when the page is left or loaded again
+	new MutationObserver(function(changes, observer) {
+		if(document.contains(button[0])) return;
+		observer.disconnect();
+		popup.modal('hide').remove();
+	}).observe(document.getElementById('pageContent'), { childList: true, subtree: true });
 	//* the button changes between the latest and all versions
 	var show = function(all) {
 		text.html(all ? loaded.all : loaded.html).scrollTop(0);
 		more.data('all', all).text(all ? {tmpl_var name='changelog_latest'} : {tmpl_var name='changelog_all'}).prop('disabled', false);
 	};
 	more.on('click', function() { show(!more.data('all')); });
-	$('#fail2ban_changelog_button').on('click', function() {
+	button.on('click', function() {
 		popup.modal('show');
 		if(loaded) return show(false);
 		text.html('<p class="marginTop15"><i class="fa fa-cog fa-spin" aria-hidden="true"></i></p>');
@@ -98,8 +103,11 @@
 <tmpl_if name="refresh">
 <script type="text/javascript">
 	//* show the result of the running updates, unless the page was left
-	setTimeout(function() {
-		if($('#fail2ban_refresh_{tmpl_var name='refresh'}').length) fail2banSubmit('monitor/fail2ban_versions.php');
+	setTimeout(function reload() {
+		if(!$('#fail2ban_refresh_{tmpl_var name='refresh'}').length) return;
+		//* not while the changelog is read
+		if($('#fail2ban_changelog').is(':visible')) setTimeout(reload, 2000);
+		else fail2banSubmit('monitor/fail2ban_versions.php');
 	}, 10000);
 </script>
 <span id="fail2ban_refresh_{tmpl_var name='refresh'}"></span>
