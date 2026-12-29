@@ -6,8 +6,8 @@
 <tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
 <tmpl_if name="problems"><tmpl_loop name="problems"><div class="alert alert-warning">{tmpl_var name='problem'}</div></tmpl_loop></tmpl_if>
 
-<button type="button" class="btn btn-default formbutton-danger fail2ban-selected" data-table="bans" disabled="disabled"><span class="icon icon-delete"></span> {tmpl_var name='unban_selected_txt'}</button>
-<button type="button" class="btn btn-default formbutton-danger"<tmpl_if name="all_waiting"> disabled="disabled" title="{tmpl_var name='result_pending_txt'}"</tmpl_if> data-load-content="monitor/fail2ban_edit.php?form=unban_all"><span class="icon icon-delete"></span> {tmpl_var name='unban_all_txt'}</button>
+<button type="button" class="btn btn-default formbutton-danger fail2ban-selected" data-table="bans" disabled="disabled"><tmpl_if name="unban_bans_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_selected_txt'}</button>
+<button type="button" class="btn btn-default formbutton-danger"<tmpl_if name="all_waiting"> disabled="disabled" title="{tmpl_var name='result_pending_txt'}"</tmpl_if> data-load-content="monitor/fail2ban_edit.php?form=unban_all"><tmpl_if name="unban_all_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_all_txt'}</button>
 <p class="marginTop15">{tmpl_var name='summary'}</p>
 <div class="table-wrapper marginTop15">
 	<table class="table">
@@ -59,9 +59,9 @@
 </div>
 
 <h3 class="marginTop15">{tmpl_var name='permanent_head_txt'}</h3>
-<button type="button" class="btn btn-default formbutton-success" data-load-content="monitor/fail2ban_edit.php?form=ban">{tmpl_var name='ban_new_txt'}</button>
-<button type="button" class="btn btn-default formbutton-danger fail2ban-selected" data-table="permanent" disabled="disabled"><span class="icon icon-delete"></span> {tmpl_var name='unban_selected_txt'}</button>
-<button type="button" class="btn btn-default formbutton-danger"<tmpl_unless name="can_unban_permanent"> disabled="disabled"</tmpl_unless> data-load-content="monitor/fail2ban_edit.php?form=unban_permanent"><span class="icon icon-delete"></span> {tmpl_var name='unban_permanent_txt'}</button>
+<button type="button" class="btn btn-default formbutton-success" data-load-content="monitor/fail2ban_edit.php?form=ban"><tmpl_if name="ban_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i> </tmpl_if>{tmpl_var name='ban_new_txt'}</button>
+<button type="button" class="btn btn-default formbutton-danger fail2ban-selected" data-table="permanent" disabled="disabled"><tmpl_if name="unban_permanent_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_selected_txt'}</button>
+<button type="button" class="btn btn-default formbutton-danger"<tmpl_unless name="can_unban_permanent"> disabled="disabled"</tmpl_unless> data-load-content="monitor/fail2ban_edit.php?form=unban_permanent"><tmpl_if name="unban_all_permanent_running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><span class="icon icon-delete"></span></tmpl_if> {tmpl_var name='unban_permanent_txt'}</button>
 <div class="table-wrapper marginTop15">
 	<table class="table" id="fail2ban_permanent">
 		<thead class="dark form-group-sm">

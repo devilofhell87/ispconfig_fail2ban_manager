@@ -243,6 +243,8 @@ foreach($server_names as $id => $name) $all_waiting = $all_waiting && $ui->pendi
 $permanent_waiting = true;
 foreach(array_keys($permanent_ready) as $id) $permanent_waiting = $permanent_waiting && $ui->pending($id, '*', fail2ban_net::PERMANENT_JAIL) == 'unban';
 $app->tpl->setVar('all_waiting', $all_waiting ? 1 : 0);
+//* the buttons show the turning cog while one of their jobs waits
+foreach($ui->running() as $button => $running) $app->tpl->setVar($button.'_running', $running ? 1 : 0);
 //* a server that has not answered for a while is not worth reloading for
 $fresh = $app->db->queryOneRecord("SELECT COUNT(*) AS number FROM sys_remoteaction WHERE action_state = 'pending' AND action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND tstamp > UNIX_TIMESTAMP() - ?", FAIL2BAN_STALE_AFTER);
 $app->tpl->setVar('refresh', $fresh['number'] > 0 ? bin2hex(random_bytes(4)) : '');

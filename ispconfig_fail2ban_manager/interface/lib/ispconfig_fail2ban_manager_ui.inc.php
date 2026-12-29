@@ -154,6 +154,22 @@ class ispconfig_fail2ban_manager_ui {
 		return $state;
 	}
 
+	/** The buttons of the page with the bans that have waiting jobs: name => true or false */
+	public function running() {
+		$running = array('ban' => false, 'unban_bans' => false, 'unban_permanent' => false, 'unban_all' => false, 'unban_all_permanent' => false);
+		//* fills the list of the waiting jobs
+		$this->pending(0, '*', '*');
+		foreach($this->pending as $jobs) {
+			foreach($jobs as $job) {
+				$permanent = $job[2] === fail2ban_net::PERMANENT_JAIL;
+				if($job[0] == 'ban') $running['ban'] = true;
+				elseif($job[1] === '*') $running[$permanent ? 'unban_all_permanent' : 'unban_all'] = true;
+				else $running[$permanent ? 'unban_permanent' : 'unban_bans'] = true;
+			}
+		}
+		return $running;
+	}
+
 	private function isBanned($server, $ip, $jail) {
 		global $app;
 
@@ -494,6 +510,15 @@ class ispconfig_fail2ban_manager_ui {
 		else field.removeAttr('aria-invalid').parent().removeClass('has-error').find('.text-danger').remove();
 	});
 
+	//* The pressed button shows the turning cog, in place of its icon or before its text. Returns a function to undo it.
+	var showCog = function(button) {
+		if(!button.length) return $.noop;
+		var html = button.html(), cog = '<i class="fa fa-cog fa-spin" aria-hidden="true"></i>', icon = button.find('.icon, .fa').first();
+		if(icon.length) icon.replaceWith(cog);
+		else button.prepend(cog + ' ');
+		return function() { button.html(html); };
+	};
+
 	//* Submit once: all buttons of the page are off until the answer is there. field = name of the address field to check.
 	window.fail2banSending = false;
 	window.fail2banSubmit = function(target, confirmation, field) {
@@ -508,10 +533,15 @@ class ispconfig_fail2ban_manager_ui {
 		if(confirmation && !window.confirm(confirmation)) return;
 		window.fail2banSending = true;
 		var buttons = $('#pageContent button').not(':disabled');
+		//* the enter key in a field counts as the button of the form, without an event the page reloads itself
+		var pressed = window.event && window.event.target ? $(window.event.target).closest('#pageContent button') : $();
+		if(!pressed.length && window.event && window.event.type == 'keypress') pressed = $('#fail2ban_save');
+		var reset = showCog(pressed);
 		$(document).off('ajaxError.fail2ban').on('ajaxError.fail2ban', function(event, xhr, settings) {
 			if(settings.url != target) return;
 			window.fail2banSending = false;
 			buttons.prop('disabled', false);
+			reset();
 		});
 		ISPConfig.submitForm('pageForm', target);
 		buttons.prop('disabled', true);
