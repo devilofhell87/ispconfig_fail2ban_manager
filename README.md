@@ -26,7 +26,7 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 - **Unban all:** lift the bans on the servers you select, or on all of them. Permanent bans stay.
 - **Permanent bans:** **Add new address** bans addresses or networks on one server or on all of them. The ban survives
   restarts and stays until you remove it by hand. They have a list of their own, with a button
-  to remove all of them. A permanent ban replaces the bans of the address in the other jails of the server.
+  to remove all of them, and show who added a ban. A permanent ban replaces the bans of the address in the other jails of the server.
 - Warns when a server stops reporting or its fail2ban is not running.
 
 **Whitelist**

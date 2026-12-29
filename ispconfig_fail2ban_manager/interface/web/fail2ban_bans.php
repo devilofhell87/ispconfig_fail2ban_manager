@@ -134,8 +134,20 @@ $group = function($bans) use ($app, $ui, $servers) {
 };
 $rows = $group($rows);
 $permanent_rows = $group($permanent_rows);
+$users = array();
+foreach($app->db->queryAllRecords('SELECT server_id, ip, created_by FROM ispconfig_fail2ban_manager_ban') as $ban) $users[$ban['server_id'].' '.$ban['ip']] = $ban['created_by'];
+foreach($permanent_rows as $key => $row) {
+	$names = array();
+	foreach(array_keys($row['servers']) as $id) {
+		$user = isset($users[$id.' '.$row['address']]) ? $users[$id.' '.$row['address']] : '';
+		if($user != '') $names[$user] = $user;
+	}
+	natcasesort($names);
+	$permanent_rows[$key]['users'] = $names;
+	$permanent_rows[$key]['created_by'] = implode(', ', $names);
+}
 $rows = $ui->page('bans', 'monitor/fail2ban_bans.php', array('ip', 'server', 'jail', 'start', 'end'), array('start', 'desc'), $rows);
-$permanent_rows = $ui->page('permanent', 'monitor/fail2ban_bans.php', array('ip', 'server', 'start'), array('start', 'desc'), $permanent_rows);
+$permanent_rows = $ui->page('permanent', 'monitor/fail2ban_bans.php', array('ip', 'server', 'start', 'created_by'), array('start', 'desc'), $permanent_rows);
 
 $whitelist = $app->db->queryAllRecords('SELECT server_id, ip FROM ispconfig_fail2ban_manager_whitelist');
 $lists = array('bans' => array(), 'permanent' => array());
@@ -159,6 +171,9 @@ foreach(array('bans' => $rows, 'permanent' => $permanent_rows) as $list => $list
 			'server' => $ui->several($row['servers'], count($row['servers']) > 1 && count($row['servers']) == count($server_names) ? $wb['all_servers_txt'] : ''),
 			'jail' => $ui->several($row['jails']),
 			'places' => $ui->esc($places),
+			//* bans that were not made in the panel have no user
+			'created_by' => empty($row['users']) ? '-' : $ui->several($row['users']),
+			'users' => $ui->esc(empty($row['users']) ? '' : $row['created_by']),
 			'start' => $row['start'] > 0 ? date($date_format, $row['start']) : '-',
 			'end' => $row['end'] == PHP_INT_MAX ? $wb['permanent_txt'] : date($date_format, $row['end']),
 			//* fail2ban can also ban user names or sessions, these are only shown

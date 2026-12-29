@@ -62,14 +62,16 @@
 	<table class="table" id="fail2ban_permanent">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th {tmpl_var name='head_permanent_ip'} style="width:32%">{tmpl_var name='ip_txt'}</th>
-				<th {tmpl_var name='head_permanent_server'} style="width:32%">{tmpl_var name='server_txt'}</th>
-				<th {tmpl_var name='head_permanent_start'} style="width:20%">{tmpl_var name='start_txt'}</th>
+				<th {tmpl_var name='head_permanent_ip'} style="width:26%">{tmpl_var name='ip_txt'}</th>
+				<th {tmpl_var name='head_permanent_server'} style="width:26%">{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_permanent_start'} style="width:16%">{tmpl_var name='start_txt'}</th>
+				<th {tmpl_var name='head_permanent_created_by'} style="width:16%">{tmpl_var name='created_by_txt'}</th>
 				<th class="text-right" style="width:16%">{tmpl_var name='limit_permanent'}</th>
 			</tr>
 			<tr>
 				<td><input class="form-control" type="text" name="search_permanent_ip" placeholder="{tmpl_var name='search_ip_txt'}" value="{tmpl_var name='search_permanent_ip'}" aria-label="{tmpl_var name='ip_txt'}" /></td>
 				<td><select class="form-control" name="search_permanent_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='search_permanent_server'}</select></td>
+				<td>&nbsp;</td>
 				<td>&nbsp;</td>
 				<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='filter_txt'}" data-submit-form="pageForm" data-form-action="monitor/fail2ban_bans.php"><span class="icon icon-filter"></span></button></td>
 			</tr>
@@ -81,6 +83,7 @@
 					<td style="white-space:normal;overflow-wrap:anywhere">{tmpl_var name='ip'}</td>
 					<td title="{tmpl_var name='places'}">{tmpl_var name='server'}</td>
 					<td>{tmpl_var name='start'}</td>
+					<td title="{tmpl_var name='users'}">{tmpl_var name='created_by'}</td>
 					<td class="text-right" style="white-space:nowrap"><tmpl_if name="can_unban">
 						<tmpl_if name="can_whitelist"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='whitelist_title_txt'}" aria-label="{tmpl_var name='whitelist_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_whitelist'}, {tmpl_var name='confirm_whitelist'});"><i class="bi bi-shield-check" aria-hidden="true"></i></button><tmpl_else><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="<tmpl_if name="whitelisting">{tmpl_var name='result_pending_txt'}<tmpl_else>{tmpl_var name='whitelisted_txt'}</tmpl_if>" aria-label="<tmpl_if name="whitelisting">{tmpl_var name='result_pending_txt'}<tmpl_else>{tmpl_var name='whitelisted_txt'}</tmpl_if>" disabled="disabled"><tmpl_if name="whitelisting"><i class="fa fa-cog fa-spin" aria-hidden="true"></i><tmpl_else><i class="bi bi-shield-check" aria-hidden="true"></i></tmpl_if></button></tmpl_if>
 						<button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" aria-label="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});"><i class="bi bi-clock-history" aria-hidden="true"></i></button>
@@ -89,11 +92,11 @@
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr class="tbl_row_noresults"><td colspan="4">{tmpl_var name='no_permanent_txt'}</td></tr>
+				<tr class="tbl_row_noresults"><td colspan="5">{tmpl_var name='no_permanent_txt'}</td></tr>
 			</tmpl_if>
 		</tbody>
 		<tfoot>
-			<tr><td colspan="4">{tmpl_var name='paging_permanent'}</td></tr>
+			<tr><td colspan="5">{tmpl_var name='paging_permanent'}</td></tr>
 		</tfoot>
 	</table>
 </div>

@@ -90,10 +90,26 @@ class ispconfig_fail2ban_manager_ui {
 				}
 			}
 			$param = json_encode(array('ip' => $ip, 'jail' => $jail, 'id' => $job_id) + $extra);
-			if($app->db->query('INSERT INTO sys_remoteaction (sys_userid, server_id, tstamp, action_type, action_param, action_state, response) VALUES (?, ?, UNIX_TIMESTAMP(), ?, ?, ?, ?)', $app->auth->get_user_id(), $id, 'ispconfig_fail2ban_manager_'.$type, $param, 'pending', '')) $count++;
+			if($app->db->query('INSERT INTO sys_remoteaction (sys_userid, server_id, tstamp, action_type, action_param, action_state, response) VALUES (?, ?, UNIX_TIMESTAMP(), ?, ?, ?, ?)', $app->auth->get_user_id(), $id, 'ispconfig_fail2ban_manager_'.$type, $param, 'pending', '')) {
+				$count++;
+				if($type != 'log') $this->rememberBan($type, $id, $ip, $jail);
+			}
 		}
 		$this->pending = null;
 		return $count;
+	}
+
+	/** Who requested a permanent ban. The jobs can not tell, their list can be cleared. */
+	private function rememberBan($type, $server_id, $ip, $jail) {
+		global $app;
+
+		if($type == 'ban') {
+			if($jail === fail2ban_net::PERMANENT_JAIL) $app->db->query('REPLACE INTO ispconfig_fail2ban_manager_ban (server_id, ip, created_by) VALUES (?, ?, ?)', $server_id, $ip, $_SESSION['s']['user']['username']);
+		} elseif($ip !== '*') {
+			if($jail === '*' || $jail === fail2ban_net::PERMANENT_JAIL) $app->db->query('DELETE FROM ispconfig_fail2ban_manager_ban WHERE server_id = ? AND ip = ?', $server_id, $ip);
+		} elseif($jail === fail2ban_net::PERMANENT_JAIL) {
+			$app->db->query('DELETE FROM ispconfig_fail2ban_manager_ban WHERE server_id = ?', $server_id);
+		}
 	}
 
 	/** Queue the update of one server to the latest release */

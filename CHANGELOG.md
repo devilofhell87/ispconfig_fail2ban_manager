@@ -2,6 +2,11 @@
 
 ## 1.10.2 - 2026-12-29
 
+### Added
+
+- **Permanent bans** shows who added a ban. For older bans the name comes from the latest jobs, when they are still
+  there.
+
 ### Fixed
 
 - The pages could no longer be scrolled when **Updates** was loaded again or left while the changelog was open.
