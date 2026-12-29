@@ -12,7 +12,7 @@
 		var reload = function() {
 			if(!$('#fail2ban_wait_{tmpl_var name='search'}').length) return;
 			var changed = $('#pageContent input[type=text]').filter(function() { return this.value != this.defaultValue; }).length;
-			if(!changed && !$('.datetimepicker:visible').length) ISPConfig.loadContent('monitor/fail2ban_log.php?search={tmpl_var name='search'}');
+			if(!changed && !$('#fail2ban_period_box').is(':visible')) ISPConfig.loadContent('monitor/fail2ban_log.php?search={tmpl_var name='search'}');
 			else setTimeout(reload, 10000);
 		};
 		setTimeout(reload, 10000);
@@ -25,15 +25,16 @@
 	<table class="table">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th {tmpl_var name='head_log_time'} style="width:21%">{tmpl_var name='time_txt'}</th>
-				<th {tmpl_var name='head_log_server'} style="width:22%">{tmpl_var name='server_txt'}</th>
-				<th {tmpl_var name='head_log_event'} style="width:49%">{tmpl_var name='event_txt'}</th>
+				<th {tmpl_var name='head_log_time'} style="width:32%">{tmpl_var name='time_txt'}</th>
+				<th {tmpl_var name='head_log_server'} style="width:18%">{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_log_event'} style="width:42%">{tmpl_var name='event_txt'}</th>
 				<th class="text-right" style="width:8%">{tmpl_var name='limit_log'}</th>
 			</tr>
 			<tr>
 				<td>
-					<input class="form-control" type="text" name="log_from" value="{tmpl_var name='log_from'}" placeholder="{tmpl_var name='from_txt'}" title="{tmpl_var name='from_txt'}" aria-label="{tmpl_var name='from_txt'}" autocomplete="off" data-input-element="datetime" data-date-force-parse="false" data-date-format="yyyy-mm-dd hh:ii" />
-					<input class="form-control" type="text" name="log_to" value="{tmpl_var name='log_to'}" placeholder="{tmpl_var name='to_txt'}" title="{tmpl_var name='to_txt'}" aria-label="{tmpl_var name='to_txt'}" autocomplete="off" data-input-element="datetime" data-date-force-parse="false" data-date-format="yyyy-mm-dd hh:ii" style="margin-top:6px" />
+					<input class="form-control" type="text" id="fail2ban_period" value="" placeholder="{tmpl_var name='period_txt'}" aria-label="{tmpl_var name='period_txt'}" aria-haspopup="dialog" autocomplete="off" readonly="readonly" style="cursor:pointer" />
+					<input type="hidden" name="log_from" value="{tmpl_var name='log_from'}" />
+					<input type="hidden" name="log_to" value="{tmpl_var name='log_to'}" />
 				</td>
 				<td><select class="form-control" name="log_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='log_server'}</select></td>
 				<td><input class="form-control fail2ban-ip" type="text" name="log_ip" value="{tmpl_var name='log_ip'}" placeholder="{tmpl_var name='ip_net_txt'}" aria-label="{tmpl_var name='ip_net_txt'}" /></td>
@@ -64,3 +65,138 @@
 
 <input type="hidden" name="search" value="{tmpl_var name='search'}" />
 {tmpl_var name='fail2ban_script'}
+
+<!-- the calendars of the period, opened by the field in the column Time: a table like the list -->
+<div class="table-wrapper" id="fail2ban_period_box" role="dialog" aria-label="{tmpl_var name='period_txt'}" style="display:none;position:absolute;z-index:1000;width:auto;max-width:100%;box-shadow:0 6px 12px rgba(0,0,0,.3)">
+	<table class="table" style="width:auto;margin:0">
+		<thead class="dark">
+			<tr>
+				<th data-sortable="false">{tmpl_var name='from_txt'}</th>
+				<th data-sortable="false">{tmpl_var name='to_txt'}</th>
+			</tr>
+		</thead>
+		<tfoot>
+			<tr>
+				<td data-end="from">
+					<div class="fail2ban-calendar"></div>
+					<div class="form-group-sm" style="display:flex;align-items:center;gap:6px">
+						<select class="form-control chosen-select disableChangeEvent fail2ban-hour" aria-label="{tmpl_var name='from_txt'}: {tmpl_var name='hour_txt'}"></select> :
+						<select class="form-control chosen-select disableChangeEvent fail2ban-minute" aria-label="{tmpl_var name='from_txt'}: {tmpl_var name='minute_txt'}"></select>
+					</div>
+				</td>
+				<td data-end="to">
+					<div class="fail2ban-calendar"></div>
+					<div class="form-group-sm" style="display:flex;align-items:center;gap:6px">
+						<select class="form-control chosen-select disableChangeEvent fail2ban-hour" aria-label="{tmpl_var name='to_txt'}: {tmpl_var name='hour_txt'}"></select> :
+						<select class="form-control chosen-select disableChangeEvent fail2ban-minute" aria-label="{tmpl_var name='to_txt'}: {tmpl_var name='minute_txt'}"></select>
+					</div>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2" class="text-right">
+					<button type="button" class="btn btn-default formbutton-default" id="fail2ban_period_clear">{tmpl_var name='clear_txt'}</button>
+					<button type="button" class="btn btn-default formbutton-success" id="fail2ban_period_apply">{tmpl_var name='apply_txt'}</button>
+				</td>
+			</tr>
+		</tfoot>
+	</table>
+</div>
+<script type="text/javascript">
+(function() {
+	var field = $('#fail2ban_period'), box = $('#fail2ban_period_box'), inputs = { from: $('input[name=log_from]'), to: $('input[name=log_to]') };
+	//* what the box shows: { from: '2026-01-31 00:00', to: '2026-01-31 23:59' }
+	var period = {}, ready = false;
+
+	function two(number) { return (number < 10 ? '0' : '') + number; }
+	function part(end) { return box.find('[data-end=' + end + ']'); }
+
+	//* the day of the end is left out when it is the day of the start
+	function show() {
+		var from = inputs.from.val(), to = inputs.to.val();
+		var text = from || to ? from + ' \u2013 ' + (from.substr(0, 10) == to.substr(0, 10) ? to.substr(11) : to) : '';
+		field.val(text).attr('title', text);
+	}
+
+	function fill() {
+		//* the first day of the end moves with the start
+		part('to').find('.fail2ban-calendar').datetimepicker('setStartDate', null);
+		$.each(period, function(end, time) {
+			part(end).find('.fail2ban-calendar').data('date', time.substr(0, 10)).datetimepicker('update');
+			part(end).find('.fail2ban-hour').val(time.substr(11, 2));
+			part(end).find('.fail2ban-minute').val(time.substr(14, 2));
+		});
+		part('to').find('.fail2ban-calendar').datetimepicker('setStartDate', period.from.substr(0, 10));
+	}
+
+	//* a start after the end moves the other one, so the period is always valid
+	function change(end, time) {
+		period[end] = time;
+		if(period.from > period.to) {
+			if(end == 'from') period.to = time.substr(0, 10) + ' 23:59';
+			else period.from = time.substr(0, 10) + ' 00:00';
+		}
+		fill();
+	}
+
+	function prepare() {
+		ready = true;
+		box.find('select').each(function() {
+			for(var i = 0; i < ($(this).hasClass('fail2ban-hour') ? 24 : 60); i++) $(this).append($('<option>').val(two(i)).text(two(i)));
+		}).on('change', function() {
+			var end = $(this).closest('[data-end]').data('end');
+			change(end, period[end].substr(0, 10) + ' ' + part(end).find('.fail2ban-hour').val() + ':' + part(end).find('.fail2ban-minute').val());
+		});
+		//* the calendar of ISPConfig, days only
+		box.find('.fail2ban-calendar').datetimepicker({ language: 'en', format: 'yyyy-mm-dd', minView: 'month', todayBtn: 'linked', todayHighlight: true, bootcssVer: 3, fontAwesome: true }).on('changeDate', function(event) {
+			var end = $(this).closest('[data-end]').data('end');
+			change(end, event.date.toISOString().substr(0, 10) + period[end].substr(10));
+		});
+	}
+
+	function open() {
+		var now = new Date(), today = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
+		if(!ready) prepare();
+		var from = inputs.from.val(), to = inputs.to.val();
+		period = { from: from || (to || today).substr(0, 10) + ' 00:00', to: to || (from > today ? from.substr(0, 10) : today) + ' 23:59' };
+		fill();
+		box.show();
+		//* below the field, moved to the left when the window is too narrow
+		var left = Math.max(0, Math.min(field.offset().left, $(window).width() - box.outerWidth() - 5));
+		box.offset({ top: field.offset().top + field.outerHeight() + 2, left: left });
+	}
+
+	function close(from, to) {
+		box.hide();
+		if(from === undefined) return;
+		inputs.from.val(from);
+		inputs.to.val(to);
+		show();
+		//* without an address there is nothing to search yet
+		if($('input[name=log_ip]').val() != '') $('#Filter').trigger('click');
+		else if(from != '') $('input[name=log_ip]').focus();
+	}
+
+	show();
+	field.prop('defaultValue', field.val());
+	field.on('click', function() { if(box.is(':visible')) close(); else open(); });
+	$('#fail2ban_period_apply').on('click', function() { close(period.from, period.to); });
+	$('#fail2ban_period_clear').on('click', function() { close('', ''); });
+	//* the enter key must not send the form
+	field.on('keydown', function(event) {
+		if(event.which != 13 && event.which != 32) return;
+		event.preventDefault();
+		if(!box.is(':visible')) open();
+		box.find('select').first().focus();
+	});
+	box.on('keydown', 'select', function(event) {
+		if(event.which != 13) return;
+		event.preventDefault();
+		close(period.from, period.to);
+	});
+	$(document).off('.fail2banPeriod').on('mousedown.fail2banPeriod', function(event) {
+		if(!$(event.target).closest('#fail2ban_period_box, #fail2ban_period').length) box.hide();
+	}).on('keydown.fail2banPeriod', function(event) {
+		if(event.which == 27) box.hide();
+	});
+})();
+</script>

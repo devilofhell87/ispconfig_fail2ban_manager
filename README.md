@@ -43,7 +43,7 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 
 - Searches the fail2ban logs of all servers, or of one, for an address: why and when it was banned and
   unbanned. Works for addresses that are no longer banned and includes rotated log files.
-- A period, from and to with a calendar and the time, limits the list. The times are those in the logs of the servers.
+- A period limits the list: one field with a calendar and the time for its start and its end. The times are those in the logs of the servers.
 
 **Updates**
 
