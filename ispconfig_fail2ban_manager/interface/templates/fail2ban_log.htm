@@ -13,7 +13,6 @@
 
 <h3 class="marginTop15">{tmpl_var name='result_head'}</h3>
 <tmpl_if name="waiting">
-<div class="alert alert-info" id="fail2ban_wait_{tmpl_var name='search'}">{tmpl_var name='waiting'}</div>
 <script type="text/javascript">
 	//* reload until all servers answered, unless the page was left or another address is being entered
 	setTimeout(function() {
@@ -34,6 +33,9 @@
 			</tr>
 		</thead>
 		<tbody>
+			<tmpl_if name="waiting">
+				<tr id="fail2ban_wait_{tmpl_var name='search'}"><td colspan="3" style="white-space:normal"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> {tmpl_var name='waiting'}</td></tr>
+			</tmpl_if>
 			<tmpl_if name="records">
 			<tmpl_loop name="records">
 				<tr>
@@ -43,7 +45,7 @@
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr><td colspan="3">{tmpl_var name='empty'}</td></tr>
+				<tmpl_unless name="waiting"><tr><td colspan="3">{tmpl_var name='empty'}</td></tr></tmpl_unless>
 			</tmpl_if>
 		</tbody>
 	</table>

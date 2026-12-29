@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **Address log:** while servers have not answered yet, the table shows this with a spinner.
 - `install.sh` says when the version is already installed and leaves its files alone. Missing or changed
   files are restored.
 - On the master it says how to refresh the menu of the panel, which ISPConfig keeps in the session.
