@@ -13,7 +13,7 @@
 
 - The pages follow the other modules of ISPConfig: buttons above the list open a form of its own, everything that
   removes something is red with a bin.
-- The menu entries are in **Monitor > System State (All Servers)**, no longer at the end of the menu.
+- The section **Fail2ban** is below **System State (All Servers)**, no longer at the end of the menu.
 - The page **Versions** is called **Updates**.
 - Current version, new version and a summary for all servers are at the top of the page.
 - The master comes first in the list and has a star.

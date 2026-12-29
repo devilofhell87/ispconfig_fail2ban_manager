@@ -9,9 +9,9 @@ keep one whitelist for every server.
 
 ## What it does
 
-The extension adds four pages to **Monitor > System State (All Servers)**, visible to administrators only.
+The extension adds four pages to **Monitor > Fail2ban**, visible to administrators only.
 
-**Fail2ban Bans**
+**Banned addresses**
 
 - Lists the bans of all servers with address, server, jail, start and end. Filter by address or
   network, server and jail, sort by any column. The buttons above the list open the forms to ban and unban.
@@ -31,16 +31,16 @@ The extension adds four pages to **Monitor > System State (All Servers)**, visib
 - Shows the result of the latest jobs, with a button to clear this list, and warns when a server stops reporting or its fail2ban is
   not running.
 
-**Fail2ban Whitelist**
+**Whitelist**
 
 - Addresses and networks that are never banned, for all servers or for a single one, with a note.
 
-**Fail2ban Address Log**
+**Address log**
 
 - Searches the fail2ban logs of all servers, or of one, for an address: why and when it was banned and
   unbanned. Works for addresses that are no longer banned and includes rotated log files.
 
-**Fail2ban Updates**
+**Updates**
 
 - Shows the version of the extension on every server and which ones have to be updated.
 - Updates one server or all of them to the latest release, see [Updates](#updates).

@@ -1,8 +1,4 @@
 <?php
-$wb['menu_bans_txt'] = 'Fail2ban Ban';
-$wb['menu_whitelist_txt'] = 'Fail2ban Whitelist';
-$wb['menu_log_txt'] = 'Fail2ban Log indirizzo';
-$wb['menu_versions_txt'] = 'Fail2ban Aggiornamenti';
 $wb['bans_head_txt'] = 'Indirizzi bannati';
 $wb['whitelist_head_txt'] = 'Whitelist';
 $wb['ip_txt'] = 'Indirizzo IP';

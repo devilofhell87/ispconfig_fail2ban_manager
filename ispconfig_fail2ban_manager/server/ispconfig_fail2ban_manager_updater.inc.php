@@ -38,7 +38,7 @@ class ispconfig_fail2ban_manager_updater {
 		$app->uses('message');
 		$app->message->hide_by_message_relation(self::MESSAGE);
 		if($version == '') return;
-		$text = 'Fail2ban: version '.$version.' of the extension is available, this server has '.fail2ban_net::VERSION.'. Install it under Monitor > Fail2ban Updates.';
+		$text = 'Fail2ban: version '.$version.' of the extension is available, this server has '.fail2ban_net::VERSION.'. Install it under Monitor > Fail2ban > Updates.';
 		//* user 1 is the administrator, clients do not see the message
 		$app->message->add($text, 'info', 1, 1, self::MESSAGE);
 		$this->mail($version, $text);
