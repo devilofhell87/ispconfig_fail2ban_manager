@@ -9,6 +9,7 @@
 ### Changed
 
 - **Versions:** the master comes first and has a star.
+- **Versions:** latest version, button and a summary for all servers at the top of the page.
 
 ## 1.9.1 - 2026-12-29
 

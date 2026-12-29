@@ -51,11 +51,12 @@ foreach($servers as $server) {
 $updates = $ui->updates();
 $can_update = array();
 $by_hand = array();
-$outdated = false;
+$outdated = 0;
 foreach($servers as $id => $server) {
 	$version = $ui->version($server);
-	if($server['data'] === null || fail2ban_net::updateState($version, $latest) == 'current') continue;
-	$outdated = true;
+	if($server['data'] !== null && fail2ban_net::updateState($version, $latest) == 'current') continue;
+	$outdated++;
+	if($server['data'] === null) continue;
 	if($version == '' || version_compare($version, fail2ban_net::UPDATE_VERSION, '<')) $by_hand[] = $server['name'];
 	elseif(!isset($updates[$id]) || !$updates[$id]['running']) $can_update[$id] = $id;
 }
@@ -114,6 +115,9 @@ $app->tpl->setLoop('records', $records);
 $app->tpl->setVar('msg', $ui->esc($msg));
 $app->tpl->setVar('error', $ui->esc($error));
 $app->tpl->setVar('description', $ui->esc(sprintf($wb[$release != '' ? 'versions_desc_txt' : 'versions_no_release_txt'], $latest)));
+$app->tpl->setVar('summary', $ui->esc($outdated ? sprintf($wb['versions_outdated_txt'], $outdated) : $wb['versions_all_current_txt']));
+$app->tpl->setVar('summary_class', $outdated ? 'warning' : 'success');
+$app->tpl->setVar('summary_icon', $outdated ? 'fa-arrow-circle-up' : 'fa-check-circle');
 $app->tpl->setVar('by_hand', $by_hand ? $ui->esc(sprintf($wb['update_by_hand_txt'], implode(', ', $by_hand))) : '');
 $app->tpl->setVar('can_update_any', $can_update ? 1 : 0);
 $app->tpl->setVar('confirm_update_all', $ui->escJs($wb['confirm_update_all_txt']));
