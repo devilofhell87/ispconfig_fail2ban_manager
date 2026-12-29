@@ -8,7 +8,11 @@
   and the search in the logs.
 - **Permanent bans, Latest jobs and Updates:** also with a number of rows, pages and sorting. Updates has a filter for
   the server.
-- Tick bans in the list and lift them together with **Unban selected**. It replaces the form **Unban addresses**.
+- **Banned addresses** and **Permanent bans** show every address in one row, with all its servers and jails. The bin
+  lifts all bans of the row.
+- A permanent ban replaces the bans of the address in the other jails of the server. Existing duplicates are lifted too.
+- The button for a permanent ban is now above the list **Permanent bans**, which has a filter.
+- Tick addresses in the list and unban them together with **Unban selected**. It replaces the form **Unban addresses**.
 - The page **Address log** is called **Activity**. Its table says which address and which servers it is waiting for.
 
 ## 1.10.0 - 2026-12-29

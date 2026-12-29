@@ -77,9 +77,46 @@ class ispconfig_fail2ban_manager {
 		if($jails === false) return array('error', 'fail2ban_down');
 		if(!in_array($jail, $jails, true)) return array('warning', 'no_such_jail');
 
+		//* A permanent ban replaces the bans in the other jails. These go first: some ban actions, ufw for example,
+		//* have one rule for all jails, lifting a ban afterwards would remove the rule of the permanent one.
+		$lifted = array();
+		if($jail === fail2ban_net::PERMANENT_JAIL) {
+			foreach($this->jailsOf($ip) as $other) {
+				if($other !== $jail && $this->client('set ? unbanip ?', $other, $ip) !== false) $lifted[] = $other;
+			}
+		}
 		$out = $this->client('set ? banip ?', $jail, $ip);
-		if($out === false) return array('error', 'fail2ban_failed');
+		if($out === false) {
+			foreach($lifted as $other) $this->client('set ? banip ?', $other, $ip);
+			return array('error', 'fail2ban_failed');
+		}
 		return (int)end($out) > 0 ? array('ok', 'banned') : array('warning', 'already_banned');
+	}
+
+	/** The jails where an address is banned */
+	private function jailsOf($ip) {
+		//* [['sshd', 'recidive']]
+		$out = $this->client('banned ?', $ip);
+		return $out !== false && preg_match_all("/'([^']+)'/", (string)end($out), $match) ? $match[1] : array();
+	}
+
+	/**
+	 * Lift the bans of addresses that are also banned permanently, $bans = jail => bans. Returns the bans that are left.
+	 * Finds what ban() can not: older bans, addresses inside a banned network and bans of the same moment.
+	 */
+	private function liftDuplicates($bans) {
+		global $app;
+
+		if(empty($bans[fail2ban_net::PERMANENT_JAIL])) return $bans;
+		foreach($bans as $jail => $list) {
+			if($jail === fail2ban_net::PERMANENT_JAIL || !$list) continue;
+			foreach(array_chunk(array_column($this->net->covered($list, $bans[fail2ban_net::PERMANENT_JAIL]), 0), 200) as $ids) {
+				if(call_user_func_array(array($this, 'client'), array_merge(array('set ? unbanip'.str_repeat(' ?', count($ids)), $jail), $ids)) === false) continue;
+				$bans[$jail] = array_values(array_filter($bans[$jail], function($ban) use ($ids) { return !in_array($ban[0], $ids, true); }));
+				$app->log('ispconfig_fail2ban_manager: lifted '.count($ids).' ban(s) in jail '.$jail.', the addresses are banned permanently', LOGLEVEL_DEBUG);
+			}
+		}
+		return $bans;
 	}
 
 	/**
@@ -214,8 +251,10 @@ class ispconfig_fail2ban_manager {
 			if($jails === false) {
 				$data['status'] = 'down';
 			} else {
-				foreach($jails as $jail) {
-					$bans = $this->getBans($jail);
+				$all = array();
+				foreach($jails as $jail) $all[$jail] = $this->getBans($jail);
+				foreach($this->liftDuplicates($all) as $jail => $bans) {
+					$jail = (string)$jail;
 					//* the jail stays selectable in the panel, which also shows the problem
 					if($bans === false) {
 						$data['jails'][] = array('name' => $jail, 'total' => 0, 'bans' => array(), 'unreadable' => true);

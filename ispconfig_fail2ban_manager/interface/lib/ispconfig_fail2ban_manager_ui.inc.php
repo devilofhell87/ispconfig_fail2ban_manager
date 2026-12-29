@@ -395,6 +395,15 @@ class ispconfig_fail2ban_manager_ui {
 		return $binary === false ? 'z'.$ip : sprintf('%02d', strlen($binary)).'-'.bin2hex($binary).'/'.sprintf('%03d', isset($parts[1]) ? $parts[1] : 999);
 	}
 
+	/** Names below each other for a cell of a list, a long list is shortened. $all = text to show instead. */
+	public function several($names, $all = '') {
+		if($all != '') return $this->esc($all);
+		$names = array_values($names);
+		$more = count($names) > 3 ? count($names) - 2 : 0;
+		if($more > 0) $names = array_slice($names, 0, 2);
+		return implode('<br />', array_map(array($this, 'esc'), $names)).($more > 0 ? '<br />+'.$more : '');
+	}
+
 	/** The values of the ticked rows of a list */
 	public function selected($name) {
 		return (isset($_POST[$name]) && is_array($_POST[$name])) ? array_values(array_unique(array_filter($_POST[$name], 'is_string'))) : array();

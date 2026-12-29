@@ -33,5 +33,9 @@ foreach(array(
 	array('1.8.0', '1.10.0', 'available'), array('1.10.0', '1.9.0', 'newer')
 ) as $case) check(fail2ban_net::updateState($case[0], $case[1]), $case[2], 'updateState '.$case[0].' '.$case[1]);
 
+$bans = array(array('192.0.2.1', 5), array('192.0.2.0/24', 6), array('198.51.100.7', 7), array('198.51.0.0/16', 8), array('2001:db8::1', 9), array('user', 10));
+check($net->covered($bans, array(array('192.0.2.1'), array('198.51.100.0/24'), array('2001:db8::/32'), array('user'))), array($bans[0], $bans[2], $bans[4]), 'covered');
+check($net->covered($bans, array()), array(), 'covered by nothing');
+
 echo $failed ? $failed." failed\n" : "ok\n";
 exit($failed ? 1 : 0);

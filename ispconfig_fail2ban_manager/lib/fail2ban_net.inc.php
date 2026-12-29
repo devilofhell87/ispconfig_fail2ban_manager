@@ -70,6 +70,34 @@ class fail2ban_net {
 	}
 
 	/**
+	 * The bans of $bans whose address is part of an entry of $list. Both are lists of array(address, ...).
+	 */
+	public function covered($bans, $list) {
+		$single = array();
+		$networks = array();
+		foreach($list as $entry) {
+			$net = $this->normalize($entry[0], 0, 0);
+			if($net === false) continue;
+			$single[$net] = true;
+			if(strpos($net, '/') !== false) $networks[] = $this->split($net);
+		}
+		$found = array();
+		foreach($single ? $bans : array() as $ban) {
+			$ip = $this->normalize($ban[0], 0, 0);
+			if($ip === false) continue;
+			$covered = isset($single[$ip]);
+			$parts = $covered || !$networks ? null : $this->split($ip);
+			foreach($parts ? $networks : array() as $net) {
+				if(strlen($net[0]) != strlen($parts[0]) || $net[1] > $parts[1]) continue;
+				$mask = $this->mask($net[1], strlen($net[0]) * 8);
+				if(($net[0] & $mask) === ($parts[0] & $mask)) $covered = true;
+			}
+			if($covered) $found[] = $ban;
+		}
+		return $found;
+	}
+
+	/**
 	 * First entry of $list that shares an address with $ip, false if there is none
 	 */
 	public function findOverlap($ip, $list) {
