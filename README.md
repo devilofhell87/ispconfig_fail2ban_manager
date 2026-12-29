@@ -1,0 +1,1 @@
+# ispconfig_fail2ban_manager
