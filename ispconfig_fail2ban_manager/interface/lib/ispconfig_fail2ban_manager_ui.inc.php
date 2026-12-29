@@ -512,12 +512,11 @@ class ispconfig_fail2ban_manager_ui {
 		else field.removeAttr('aria-invalid').parent().removeClass('has-error').find('.text-danger').remove();
 	});
 
-	//* The pressed button shows the turning cog, next to its icon or before its text. Returns a function to undo it.
+	//* The pressed button shows the turning cog, in place of its icon or before its text. Returns a function to undo it.
 	var showCog = function(button) {
 		if(!button.length) return $.noop;
-		button.find('.fa-spin').remove();
-		var html = button.html(), cog = '<i class="fa fa-cog fa-spin" aria-hidden="true"></i>', icon = button.find('.icon, .fa').first();
-		if(icon.length) icon.after(' ' + cog);
+		var html = button.html(), cog = '<i class="fa fa-cog fa-spin" aria-hidden="true"></i>', icon = button.find('.icon, .bi, .fa').first();
+		if(icon.length) icon.replaceWith(cog);
 		else button.prepend(cog + ' ');
 		return function() { button.html(html); };
 	};

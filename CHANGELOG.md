@@ -4,8 +4,10 @@
 
 ### Changed
 
-- Everything that waits shows the turning cog of ISPConfig: the pressed button, and until the servers are done also
-  the buttons for bans, the bin and **Whitelist** of a row, the latest jobs, updates and the search in the logs.
+- The buttons at the end of a row are icons with a title, like in the other lists of ISPConfig: shield (whitelist),
+  clock (activity), bin (unban) and cloud (update).
+- The icon of a pressed button turns into the turning cog of ISPConfig. Buttons for bans keep it until the servers are
+  done, the latest jobs, updates and the search in the logs show it too.
 - **Permanent bans, Latest jobs and Updates:** also with a number of rows, pages and sorting. Updates has a filter for
   the server.
 - **Banned addresses** and **Permanent bans** show every address in one row, with all its servers and jails. The bin

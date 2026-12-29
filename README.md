@@ -20,8 +20,8 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
   | Action | Effect |
   |---|---|
   | Bin | Unban: lifts the bans of the row. With a filter for a server or jail only the bans there |
-  | Whitelist | Lifts all its bans and adds the address to the whitelist of all servers |
-  | Log | Shows the log entries of the address on all servers |
+  | Shield | Whitelist: lifts all its bans and adds the address to the whitelist of all servers |
+  | Clock | Activity: shows the log entries of the address on all servers |
 
 - **Unban selected:** tick the addresses in the list, or all of the page, and unban them together, up to 100 at a time.
 - **Unban all:** lift the bans on the servers you select, or on all of them. Permanent bans stay.
