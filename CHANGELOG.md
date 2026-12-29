@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.1 - 2026-12-29
+
+### Changed
+
+- `install.sh` says when the version is already installed and leaves its files alone. Missing or changed
+  files are restored.
+- On the master it says how to refresh the menu of the panel, which ISPConfig keeps in the session.
+
 ## 1.9.0 - 2026-12-29
 
 Update the master **and every slave** by hand with `install.sh`. From the next version on the buttons

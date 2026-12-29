@@ -116,7 +116,7 @@ grep ispconfig_fail2ban_manager /var/log/ispconfig/ispconfig.log
 | Problem | What to do |
 |---|---|
 | **Versions** says that an update failed | The text names the reason. For a download, check on that server that `curl -sIL https://github.com` answers. For the installation, look at the messages in the log. |
-| No **Fail2ban** entry in the Monitor menu | Log out and in again. The pages are for administrators only. |
+| No **Fail2ban** entry in the Monitor menu, or **Versions** is missing there | Open another module such as **Sites**, then **Monitor** again: ISPConfig keeps the menu in the session, reloading the page is not enough. The pages are for administrators only. |
 | "no data" for a server | Install the extension there. If it is installed, check that the ISPConfig cron job of root runs. |
 | "the data is old" | The ISPConfig cron job of that server no longer runs, or it cannot reach the master database. |
 | "fail2ban is not running" | Check the service on that server: `systemctl status fail2ban` |

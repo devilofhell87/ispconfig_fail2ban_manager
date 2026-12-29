@@ -33,6 +33,28 @@ function fail2ban_finish($ok, $text) {
 	exit($ok ? 0 : 1);
 }
 
+//* Are all files of this package in place and unchanged?
+function fail2ban_complete($package, $target) {
+	exec('diff -rq -x active -x dbversion -x license '.escapeshellarg($package).' '.escapeshellarg($target).' 2>&1', $out, $ret);
+	if($ret != 0 || !is_file($target.'/active')) return false;
+	foreach(file($package.'/install/file.list', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+		$parts = explode(':', trim($line));
+		if($parts[0] != 'c') continue;
+		$file = '/usr/local/ispconfig/'.$parts[2];
+		if(!is_file($file) || hash_file('sha256', $file) !== hash_file('sha256', $package.'/'.$parts[1])) return false;
+	}
+	return true;
+}
+
+//* The panel keeps its menu in the session
+function fail2ban_menu_hint() {
+	global $conf;
+	if(empty($conf['dbmaster_host']) || ($conf['dbmaster_host'] == $conf['db_host'] && $conf['dbmaster_database'] == $conf['db_database'] && $conf['dbmaster_port'] == $conf['db_port'])) {
+		return "\nIn the panel, open another module such as Sites and then Monitor again to see new menu entries.";
+	}
+	return '';
+}
+
 //* The extension also works without the jail, except for bans from the panel
 function fail2ban_install_jail($ok) {
 	global $jail;
@@ -90,6 +112,14 @@ if(is_dir($base.'/'.$old_name)) {
 	echo 'Renamed the extension from '.$old_name.' to '.$name.".\n";
 }
 
+//* The same version again: only repair what is missing. The rights in the master database can get lost with an ISPConfig update.
+$same = is_file($target.'/dbversion') && trim((string)@file_get_contents($target.'/version')) === $version;
+if($same && fail2ban_complete(__DIR__.'/'.$name, $target)) {
+	$ok = $installer->run_sql_migrations($name) && $installer->register_master_grants($name);
+	fail2ban_install_jail($ok);
+	fail2ban_finish($ok, 'Version '.$version.' is already installed, nothing to update.');
+}
+
 //* The framework writes dbversion after the install SQL: without it an earlier install stopped half way
 $update = is_file($target.'/dbversion');
 $new = $base.'/.'.$name.'.new';
@@ -106,7 +136,7 @@ if(!$update) {
 	//* the framework skips the download when the directory exists
 	$ok = $installer->install_extension($name);
 	fail2ban_install_jail($ok);
-	fail2ban_finish($ok, 'Version '.$version.' installed.');
+	fail2ban_finish($ok, 'Version '.$version.' installed.'.fail2ban_menu_hint());
 }
 
 //* Same steps as update_extension() of the framework, without the download
@@ -123,4 +153,4 @@ else {
 	if(rename($old, $target) && $installer->enable_files($name)) fwrite(STDERR, "The update failed, the previous version was restored.\n");
 }
 fail2ban_install_jail($ok);
-fail2ban_finish($ok, 'Updated to version '.$version.'.');
+fail2ban_finish($ok, ($same ? 'Version '.$version.' was already installed, its files were restored.' : 'Updated to version '.$version.'.').fail2ban_menu_hint());
