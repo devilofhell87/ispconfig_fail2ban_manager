@@ -1,0 +1,57 @@
+<div class='page-header'>
+	<h1>{tmpl_var name='jobs_head_txt'}</h1>
+</div>
+
+<tmpl_if name="msg"><div class="alert alert-success">{tmpl_var name='msg'}</div></tmpl_if>
+
+<button type="button" class="btn btn-default formbutton-danger" id="fail2ban_clear_jobs"<tmpl_unless name="can_clear"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit('monitor/fail2ban_jobs.php?do=clear', {tmpl_var name='confirm_clear_jobs'});"><span class="icon icon-delete"></span> {tmpl_var name='clear_jobs_txt'}</button>
+<div class="table-wrapper marginTop15">
+	<table class="table">
+		<thead class="dark form-group-sm">
+			<tr>
+				<th {tmpl_var name='head_jobs_time'} style="width:15.5%">{tmpl_var name='time_txt'}</th>
+				<th {tmpl_var name='head_jobs_action'} style="width:9%">{tmpl_var name='action_txt'}</th>
+				<th {tmpl_var name='head_jobs_ip'} style="width:14%">{tmpl_var name='ip_txt'}</th>
+				<th {tmpl_var name='head_jobs_server'} style="width:16%">{tmpl_var name='server_txt'}</th>
+				<th {tmpl_var name='head_jobs_jail'} style="width:13%">{tmpl_var name='jail_txt'}</th>
+				<th {tmpl_var name='head_jobs_user'} style="width:9%">{tmpl_var name='requested_by_txt'}</th>
+				<th {tmpl_var name='head_jobs_result'} style="width:14.5%">{tmpl_var name='result_txt'}</th>
+				<th class="text-right">{tmpl_var name='limit_jobs'}</th>
+			</tr>
+			<tr>
+				<td>&nbsp;</td>
+				<td><select class="form-control" name="search_action" aria-label="{tmpl_var name='action_txt'}">{tmpl_var name='search_action'}</select></td>
+				<td><input class="form-control" type="text" name="search_ip" placeholder="{tmpl_var name='search_ip_txt'}" value="{tmpl_var name='search_ip'}" aria-label="{tmpl_var name='ip_txt'}" /></td>
+				<td><select class="form-control" name="search_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='search_server'}</select></td>
+				<td><select class="form-control" name="search_jail" aria-label="{tmpl_var name='jail_txt'}">{tmpl_var name='search_jail'}</select></td>
+				<td><select class="form-control" name="search_user" aria-label="{tmpl_var name='requested_by_txt'}">{tmpl_var name='search_user'}</select></td>
+				<td>&nbsp;</td>
+				<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" name="Filter" id="Filter" value="1" title="{tmpl_var name='filter_txt'}" data-submit-form="pageForm" data-form-action="monitor/fail2ban_jobs.php"><span class="icon icon-filter"></span></button></td>
+			</tr>
+		</thead>
+		<tbody>
+			<tmpl_if name="jobs">
+			<tmpl_loop name="jobs">
+				<tr>
+					<td>{tmpl_var name='time'}</td>
+					<td>{tmpl_var name='action'}</td>
+					<td>{tmpl_var name='ip'}</td>
+					<td>{tmpl_var name='server'}</td>
+					<td>{tmpl_var name='jail'}</td>
+					<td title="{tmpl_var name='user'}">{tmpl_var name='user'}</td>
+					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}"><tmpl_if name="running"><i class="fa fa-cog fa-spin" aria-hidden="true"></i> </tmpl_if>{tmpl_var name='result'}</span></td>
+					<td class="text-right"><tmpl_if name="has_log"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" title="{tmpl_var name='log_title_txt'}" aria-label="{tmpl_var name='log_title_txt'}" onclick="fail2banSubmit({tmpl_var name='link_log'});"><i class="bi bi-clock-history" aria-hidden="true"></i></button></tmpl_if></td>
+				</tr>
+			</tmpl_loop>
+			<tmpl_else>
+				<tr class="tbl_row_noresults"><td colspan="8">{tmpl_var name='empty'}</td></tr>
+			</tmpl_if>
+		</tbody>
+		<tfoot>
+			<tr><td colspan="8">{tmpl_var name='paging_jobs'}</td></tr>
+		</tfoot>
+	</table>
+</div>
+
+{tmpl_var name='fail2ban_script'}
+{tmpl_var name='refresh'}

@@ -7,6 +7,8 @@ class ispconfig_fail2ban_manager_ui {
 
 	//* for one submit
 	const MAX_ADDRESSES = 100;
+	//* seconds without a report or an answer
+	const STALE_AFTER = 300;
 
 	private $servers = null;
 	private $infrastructure = null;
@@ -62,9 +64,9 @@ class ispconfig_fail2ban_manager_ui {
 	/**
 	 * Queue a job for one server, $server_id = 0 for all servers that report to this extension.
 	 * Servers where the job would change nothing are left out, see problem().
-	 * Returns the number of jobs.
+	 * $extra = more parameters for the server. Returns the number of jobs.
 	 */
-	public function queue($type, $server_id, $ip, $jail, $job_id = '') {
+	public function queue($type, $server_id, $ip, $jail, $job_id = '', $extra = array()) {
 		global $app;
 
 		if($job_id == '') $job_id = bin2hex(random_bytes(8));
@@ -87,7 +89,7 @@ class ispconfig_fail2ban_manager_ui {
 					continue;
 				}
 			}
-			$param = json_encode(array('ip' => $ip, 'jail' => $jail, 'id' => $job_id));
+			$param = json_encode(array('ip' => $ip, 'jail' => $jail, 'id' => $job_id) + $extra);
 			if($app->db->query('INSERT INTO sys_remoteaction (sys_userid, server_id, tstamp, action_type, action_param, action_state, response) VALUES (?, ?, UNIX_TIMESTAMP(), ?, ?, ?, ?)', $app->auth->get_user_id(), $id, 'ispconfig_fail2ban_manager_'.$type, $param, 'pending', '')) $count++;
 		}
 		$this->pending = null;
@@ -181,14 +183,14 @@ class ispconfig_fail2ban_manager_ui {
 		return false;
 	}
 
-	/** Id of a waiting log search for the same address and servers, '' if there is none */
-	public function pendingSearch($server_id, $ip) {
+	/** Id of a waiting log search for the same address, servers and period, '' if there is none */
+	public function pendingSearch($server_id, $ip, $period) {
 		global $app;
 
 		$searches = array();
 		foreach($app->db->queryAllRecords("SELECT server_id, action_param FROM sys_remoteaction WHERE action_type = 'ispconfig_fail2ban_manager_log' AND action_state = 'pending'") as $job) {
 			$param = json_decode($job['action_param'], true);
-			if(is_array($param) && $param['ip'] === $ip) $searches[$param['id']][] = (int)$job['server_id'];
+			if(is_array($param) && $param['ip'] === $ip && array_intersect_key($param, array('from' => 1, 'to' => 1)) == $period) $searches[$param['id']][] = (int)$job['server_id'];
 		}
 		$wanted = array();
 		foreach($this->servers() as $id => $server) {
@@ -264,6 +266,21 @@ class ispconfig_fail2ban_manager_ui {
 		return $app->db->query('INSERT INTO ispconfig_fail2ban_manager_whitelist (server_id, ip, note, created_by, created) VALUES (?, ?, ?, ?, UNIX_TIMESTAMP())', $server_id, $ip, mb_substr($note, 0, 255), $_SESSION['s']['user']['username']) ? 'added' : 'failed';
 	}
 
+	/** True when all servers have answered a log search with all lines of a period */
+	public function hasPeriod($search, $period) {
+		global $app;
+
+		$jobs = $app->db->queryAllRecords("SELECT action_param, action_state, response FROM sys_remoteaction WHERE action_type = 'ispconfig_fail2ban_manager_log' AND action_param LIKE ?", '%"id":"'.$search.'"%');
+		foreach((array)$jobs as $job) {
+			$data = json_decode((string)$job['response'], true);
+			if($job['action_state'] == 'pending' || !is_array($data) || !isset($data['lines']) || !empty($data['more'])) return false;
+			$param = json_decode($job['action_param'], true) + array('from' => '', 'to' => '');
+			if($param['from'] != '' && ($period['from'] == '' || $period['from'] < $param['from'])) return false;
+			if($param['to'] != '' && ($period['to'] == '' || $period['to'] > $param['to'])) return false;
+		}
+		return !empty($jobs);
+	}
+
 	/** Why an address may not be banned: a text key, empty if it may */
 	public function banProblem($ip, $server_id) {
 		global $app;
@@ -310,14 +327,14 @@ class ispconfig_fail2ban_manager_ui {
 	}
 
 	/**
-	 * Rows per page. The main list of a page shares the setting of all lists of the panel, the lists below it
-	 * have one of their own.
+	 * Rows per page. The main list of a page shares the setting of all lists of the panel, the permanent
+	 * bans below another list have one of their own.
 	 */
 	private function limit($list) {
 		global $app;
 
 		if(isset($this->limits[$list])) return $this->limits[$list];
-		$own = in_array($list, array('permanent', 'jobs'), true);
+		$own = $list == 'permanent';
 		if($own) $old = isset($_SESSION['fail2ban_limit'][$list]) ? $_SESSION['fail2ban_limit'][$list] : 15;
 		else $old = !empty($_SESSION['search']['limit']) ? (int)$_SESSION['search']['limit'] : 15;
 		$new = (int)$this->input($own ? 'search_limit_'.$list : 'search_limit');
@@ -401,6 +418,44 @@ class ispconfig_fail2ban_manager_ui {
 		$result = array();
 		foreach(array_slice($keys, $page * $limit, $limit) as $key) $result[] = $rows[$key];
 		return $result;
+	}
+
+	/** Search for an address: a complete address or network also finds the networks that contain it, anything else is a text search */
+	public function matches($ip, $search) {
+		global $app;
+
+		return $search == '' || strpos($ip, $search) !== false
+			|| ($app->fail2ban_net->normalize($search) !== false && $app->fail2ban_net->normalize($ip) !== false && $app->fail2ban_net->overlaps($search, $ip));
+	}
+
+	public function dateFormat() {
+		global $app;
+
+		$format = $app->lng('conf_format_datetime');
+		return $format == 'conf_format_datetime' ? 'Y-m-d H:i' : $format;
+	}
+
+	/** Reload a page while bans or unbans are waiting, unless something is being entered or the page was left. Sets refresh. */
+	public function refresh($file) {
+		global $app;
+
+		//* a server that has not answered for a while is not worth reloading for
+		$fresh = $app->db->queryOneRecord("SELECT COUNT(*) AS number FROM sys_remoteaction WHERE action_state = 'pending' AND action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND tstamp > UNIX_TIMESTAMP() - ?", self::STALE_AFTER);
+		$script = <<<'SCRIPT'
+<span id="{ID}"></span>
+<script type="text/javascript">
+(function() {
+	var refresh = function() {
+		if(!$('#{ID}').length) return;
+		var used = $('#pageContent').find('input:focus, select:focus, .select2-dropdown-open').length;
+		if(!used && !window.fail2banSending) fail2banSubmit('{FILE}');
+		else setTimeout(refresh, 10000);
+	};
+	setTimeout(refresh, 10000);
+})();
+</script>
+SCRIPT;
+		$app->tpl->setVar('refresh', $fresh['number'] > 0 ? strtr($script, array('{ID}' => 'fail2ban_refresh_'.bin2hex(random_bytes(4)), '{FILE}' => $file)) : '');
 	}
 
 	/** Value to sort addresses by: IPv4, IPv6, then everything else */

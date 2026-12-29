@@ -36,7 +36,7 @@ class ispconfig_fail2ban_manager_plugin {
 			} elseif($action_name == 'ispconfig_fail2ban_manager_ban') {
 				$result = $app->ispconfig_fail2ban_manager->ban($job['ip'], $job['jail']);
 			} elseif($action_name == 'ispconfig_fail2ban_manager_log') {
-				$result = $app->ispconfig_fail2ban_manager->searchLog($job['ip']);
+				$result = $app->ispconfig_fail2ban_manager->searchLog($job['ip'], isset($job['from']) ? $job['from'] : '', isset($job['to']) ? $job['to'] : '');
 			} else {
 				$result = $app->ispconfig_fail2ban_manager->unban($job['ip'], $job['jail']);
 			}

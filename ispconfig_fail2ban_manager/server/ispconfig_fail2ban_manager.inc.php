@@ -176,9 +176,12 @@ class ispconfig_fail2ban_manager {
 	 * Newest lines about an address in the fail2ban log, including the rotated files.
 	 * Returns array(state, code), on success the code is JSON: {"lines":[...],"more":true|false}
 	 */
-	public function searchLog($ip) {
+	public function searchLog($ip, $from = '', $to = '') {
 		$ip = $this->net->normalize($ip);
 		if($ip === false) return array('error', 'invalid_ip');
+		foreach(array($from, $to) as $time) {
+			if($time !== '' && (!is_string($time) || !preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d$/D', $time))) return array('error', 'invalid_job');
+		}
 
 		$files = $this->logFiles();
 		if(empty($files)) return array('warning', 'no_logfile');
@@ -188,7 +191,7 @@ class ispconfig_fail2ban_manager {
 		$lines = array();
 		foreach($files as $file) {
 			//* one more than needed shows whether there are older lines
-			$found = $this->grepLog($pattern, $file, self::MAX_LOG_LINES + 1 - count($lines));
+			$found = $this->grepLog($pattern, $file, self::MAX_LOG_LINES + 1 - count($lines), $from, $to);
 			if($found === false) return array('error', 'log_failed');
 			$lines = array_merge($found, $lines);
 			if(count($lines) > self::MAX_LOG_LINES) break;
@@ -217,11 +220,14 @@ class ispconfig_fail2ban_manager {
 		return array_keys($files);
 	}
 
-	private function grepLog($pattern, $file, $max) {
+	private function grepLog($pattern, $file, $max, $from, $to) {
 		global $app;
 
+		//* the lines start with the local time of the server: 2026-01-31 10:00:00,123
+		$from = ($from === '' ? '0000-00-00 00:00' : $from);
+		$to = ($to === '' ? '9999-99-99 99:99' : $to);
 		//* grep ends with 1 when nothing was found
-		$app->system->exec_safe_pipefail('timeout 60 zgrep -aiE -e ? ? | tail -n ?; test ${PIPESTATUS[0]} -le 1', $pattern, $file, $max);
+		$app->system->exec_safe_pipefail('timeout 60 zgrep -aiE -e ? ? | LC_ALL=C awk -v from=? -v to=? \'{ time = substr($0, 1, 16) "" } time >= from "" && time <= to ""\' | tail -n ?; test ${PIPESTATUS[0]} -le 1', $pattern, $file, $from, $to, $max);
 		if($app->system->last_exec_retcode() != 0) return false;
 		return $app->system->last_exec_out();
 	}

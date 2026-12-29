@@ -11,8 +11,6 @@ $app->uses('tpl');
 $app->tpl->newTemplate('form.tpl.htm');
 $app->tpl->setInclude('content_tpl', 'templates/fail2ban_bans.htm');
 
-const FAIL2BAN_STALE_AFTER = 300;
-
 $servers = $ui->servers();
 $msg = $ui->message();
 $error = '';
@@ -22,10 +20,7 @@ $do = $ui->input('do');
 if($do != '' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 	$app->auth->csrf_token_check();
 
-	if($do == 'clear_jobs') {
-		$ui->deleteJobs(array('ban', 'unban'));
-		$msg = $wb['jobs_cleared_txt'];
-	} elseif($do == 'unban') {
+	if($do == 'unban') {
 		//* the bans of a row: [address, [[server, jail], ...]]
 		$row = json_decode($ui->input('row'), true);
 		$ip = $app->fail2ban_net->normalize(isset($row[0]) ? $row[0] : '');
@@ -61,12 +56,6 @@ $search_jail = $filter['search_jail'];
 $permanent_filter = $ui->filter('permanent', array('search_permanent_ip', 'search_permanent_server'));
 $permanent_server = $app->functions->intval($permanent_filter['search_permanent_server']);
 
-//* a complete address or network also finds the networks that contain it, anything else is a text search
-$matches = function($ip, $search) use ($app) {
-	return $search == '' || strpos($ip, $search) !== false
-		|| ($app->fail2ban_net->normalize($search) !== false && $app->fail2ban_net->overlaps($search, $ip));
-};
-
 $server_names = array();
 $jails_by_server = array(0 => array());
 $problems = array();
@@ -77,8 +66,7 @@ $rows = array();
 $permanent_rows = array();
 $permanent_ready = array();
 $has_permanent = false;
-$date_format = $app->lng('conf_format_datetime');
-if($date_format == 'conf_format_datetime') $date_format = 'Y-m-d H:i';
+$date_format = $ui->dateFormat();
 
 $outdated = array();
 foreach($servers as $id => $server) {
@@ -94,7 +82,7 @@ foreach($servers as $id => $server) {
 	} elseif($server['data']['status'] == 'not_installed') {
 		$problems[] = array('problem' => $ui->esc(sprintf($wb['status_not_installed_txt'], $server['name'])));
 	}
-	if($server['created'] < time() - FAIL2BAN_STALE_AFTER) {
+	if($server['created'] < time() - ispconfig_fail2ban_manager_ui::STALE_AFTER) {
 		$problems[] = array('problem' => $ui->esc(sprintf($wb['status_stale_txt'], $server['name'], date($date_format, $server['created']))));
 	}
 	foreach($server['data']['jails'] as $jail) {
@@ -102,7 +90,7 @@ foreach($servers as $id => $server) {
 			$permanent_ready[$id] = true;
 			$has_permanent = $has_permanent || !empty($jail['bans']);
 			foreach($permanent_server == 0 || $permanent_server == $id ? $jail['bans'] : array() as $ban) {
-				if($matches($ban[0], $permanent_filter['search_permanent_ip'])) $permanent_rows[] = array($id, $jail['name'], $ban[0], (int)$ban[1], (int)$ban[2]);
+				if($ui->matches($ban[0], $permanent_filter['search_permanent_ip'])) $permanent_rows[] = array($id, $jail['name'], $ban[0], (int)$ban[1], (int)$ban[2]);
 			}
 		} else {
 			$jails_by_server[$id][] = $jail['name'];
@@ -116,7 +104,7 @@ foreach($servers as $id => $server) {
 		if($search_server != 0 && $search_server != $id) continue;
 		if($search_jail != '' && $search_jail !== $jail['name']) continue;
 		foreach($jail['bans'] as $ban) {
-			if($matches($ban[0], $search_ip)) $rows[] = array($id, $jail['name'], $ban[0], (int)$ban[1], (int)$ban[2]);
+			if($ui->matches($ban[0], $search_ip)) $rows[] = array($id, $jail['name'], $ban[0], (int)$ban[1], (int)$ban[2]);
 		}
 	}
 }
@@ -187,45 +175,9 @@ foreach(array('bans' => $rows, 'permanent' => $permanent_rows) as $list => $list
 	}
 }
 
-//* Latest jobs
-$users = array_column((array)$app->db->queryAllRecords('SELECT userid, username FROM sys_user'), 'username', 'userid');
-$jobs = array();
-foreach($app->db->queryAllRecords("SELECT sys_userid, server_id, tstamp, action_type, action_param, action_state, response FROM sys_remoteaction WHERE action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND (response IS NULL OR response != 'hidden') ORDER BY action_id DESC LIMIT 0,1000") as $job) {
-	$param = json_decode($job['action_param'], true);
-	if(!is_array($param)) continue;
-	$result = 'result_'.$job['response'].'_txt';
-	if($job['action_state'] == 'pending') $result = 'result_pending_txt';
-	elseif(!isset($wb[$result])) $result = ($job['action_state'] == 'ok') ? 'result_done_txt' : 'result_failed_txt';
-	$classes = array('ok' => 'success', 'warning' => 'warning', 'error' => 'danger', 'pending' => 'info');
-	$jobs[] = array(
-		'time' => (int)$job['tstamp'],
-		'action' => $wb[$job['action_type'] == 'ispconfig_fail2ban_manager_ban' ? 'ban_txt' : 'unban_txt'],
-		'ip' => $ui->sortIp($param['ip']),
-		'address' => $param['ip'],
-		'server' => isset($servers[$job['server_id']]) ? $servers[$job['server_id']]['name'] : '#'.$job['server_id'],
-		'jail' => $param['jail'] == '*' ? $wb['all_jails_txt'] : $ui->jailLabel($param['jail'], $wb),
-		'user' => isset($users[$job['sys_userid']]) ? $users[$job['sys_userid']] : '#'.$job['sys_userid'],
-		'class' => $classes[$job['action_state']],
-		'running' => $job['action_state'] == 'pending' ? 1 : 0,
-		'result' => $wb[$result]
-	);
-}
-$jobs = $ui->page('jobs', 'monitor/fail2ban_bans.php', array('time', 'action', 'ip', 'server', 'jail', 'user', 'result'), array('time', 'desc'), $jobs);
-foreach($jobs as $key => $job) {
-	$jobs[$key]['time'] = date($date_format, $job['time']);
-	$jobs[$key]['ip'] = $job['address'] === '*' ? $wb['all_addresses_txt'] : $ui->esc($job['address']);
-	$jobs[$key]['has_log'] = $job['address'] === '*' ? 0 : 1;
-	$jobs[$key]['link_log'] = $ui->logLink($job['address']);
-	$jobs[$key]['server'] = $ui->esc($job['server']);
-	$jobs[$key]['jail'] = $ui->esc($job['jail']);
-	$jobs[$key]['user'] = $ui->esc($job['user']);
-}
-
 $all_servers = array(0 => $wb['all_servers_txt']) + $server_names;
 $app->tpl->setLoop('problems', $problems);
 $app->tpl->setLoop('records', $lists['bans']);
-$app->tpl->setLoop('jobs', $jobs);
-$app->tpl->setVar('confirm_clear_jobs', $ui->escJs($wb['confirm_clear_jobs_txt']));
 $app->tpl->setLoop('permanent', $lists['permanent']);
 //* the buttons for all bans are off while their job waits on every server
 $all_waiting = !empty($server_names);
@@ -235,9 +187,7 @@ foreach(array_keys($permanent_ready) as $id) $permanent_waiting = $permanent_wai
 $app->tpl->setVar('all_waiting', $all_waiting ? 1 : 0);
 //* the buttons show the turning cog while one of their jobs waits
 foreach($ui->running() as $button => $running) $app->tpl->setVar($button.'_running', $running ? 1 : 0);
-//* a server that has not answered for a while is not worth reloading for
-$fresh = $app->db->queryOneRecord("SELECT COUNT(*) AS number FROM sys_remoteaction WHERE action_state = 'pending' AND action_type IN ('ispconfig_fail2ban_manager_ban', 'ispconfig_fail2ban_manager_unban') AND tstamp > UNIX_TIMESTAMP() - ?", FAIL2BAN_STALE_AFTER);
-$app->tpl->setVar('refresh', $fresh['number'] > 0 ? bin2hex(random_bytes(4)) : '');
+$ui->refresh('monitor/fail2ban_bans.php');
 $app->tpl->setVar('can_unban_permanent', $has_permanent && !$permanent_waiting ? 1 : 0);
 $app->tpl->setVar('msg', $ui->esc($msg));
 $app->tpl->setVar('error', nl2br($ui->esc($error)));

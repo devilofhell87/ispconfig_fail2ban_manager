@@ -5,7 +5,7 @@ if($app->auth->is_admin()) {
 	$app->uses('functions,ispconfig_fail2ban_manager_ui');
 	$fail2ban_texts = $app->ispconfig_fail2ban_manager_ui->texts();
 	$fail2ban_items = array();
-	foreach(array('bans', 'whitelist', 'log', 'versions') as $fail2ban_page) {
+	foreach(array('bans', 'whitelist', 'jobs', 'log', 'versions') as $fail2ban_page) {
 		$fail2ban_items[] = array('title' => $fail2ban_texts[$fail2ban_page.'_head_txt'],
 			'target' => 'content',
 			'link' => 'monitor/fail2ban_'.$fail2ban_page.'.php',

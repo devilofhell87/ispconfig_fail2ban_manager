@@ -16,12 +16,14 @@ c:interface/lib/ispconfig_fail2ban_manager_ui.inc.php:interface/lib/classes/ispc
 c:interface/web/fail2ban_bans.php:interface/web/monitor/fail2ban_bans.php
 c:interface/web/fail2ban_edit.php:interface/web/monitor/fail2ban_edit.php
 c:interface/web/fail2ban_whitelist.php:interface/web/monitor/fail2ban_whitelist.php
+c:interface/web/fail2ban_jobs.php:interface/web/monitor/fail2ban_jobs.php
 c:interface/web/fail2ban_log.php:interface/web/monitor/fail2ban_log.php
 c:interface/web/fail2ban_versions.php:interface/web/monitor/fail2ban_versions.php
 c:interface/web/ispconfig_fail2ban_manager.menu.php:interface/web/monitor/lib/menu.d/ispconfig_fail2ban_manager.menu.php
 c:interface/templates/fail2ban_bans.htm:interface/web/monitor/templates/fail2ban_bans.htm
 c:interface/templates/fail2ban_edit.htm:interface/web/monitor/templates/fail2ban_edit.htm
 c:interface/templates/fail2ban_whitelist.htm:interface/web/monitor/templates/fail2ban_whitelist.htm
+c:interface/templates/fail2ban_jobs.htm:interface/web/monitor/templates/fail2ban_jobs.htm
 c:interface/templates/fail2ban_log.htm:interface/web/monitor/templates/fail2ban_log.htm
 c:interface/templates/fail2ban_versions.htm:interface/web/monitor/templates/fail2ban_versions.htm
 c:interface/lang/en_ispconfig_fail2ban_manager.lng:interface/web/monitor/lib/lang/en_ispconfig_fail2ban_manager.lng

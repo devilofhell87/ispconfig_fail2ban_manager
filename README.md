@@ -27,17 +27,23 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 - **Permanent bans:** **Add new address** bans addresses or networks on one server or on all of them. The ban survives
   restarts and stays until you remove it by hand. They have a list of their own, with a button
   to remove all of them. A permanent ban replaces the bans of the address in the other jails of the server.
-- Shows the latest jobs with the user who requested them and the result, with a button to clear this list, and warns when a server stops reporting or its fail2ban is
-  not running.
+- Warns when a server stops reporting or its fail2ban is not running.
 
 **Whitelist**
 
-- Addresses and networks that are never banned, for all servers or for a single one, with a note and the user who added them.
+- Addresses and networks that are never banned, for all servers or for a single one, with a note and the user who
+  added them.
+
+**Latest jobs**
+
+- Every ban and unban that was requested in the panel: when, by which user, for which server and with which result.
+  With a filter and a button to clear the list.
 
 **Activity**
 
 - Searches the fail2ban logs of all servers, or of one, for an address: why and when it was banned and
   unbanned. Works for addresses that are no longer banned and includes rotated log files.
+- A period, from and to with a calendar and the time, limits the list. The times are those in the logs of the servers.
 
 **Updates**
 

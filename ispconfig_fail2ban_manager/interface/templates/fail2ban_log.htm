@@ -7,11 +7,16 @@
 
 <tmpl_if name="waiting">
 <script type="text/javascript">
-	//* reload until all servers answered, unless the page was left or another address is being entered
-	setTimeout(function() {
-		var input = $('input[name=log_ip]');
-		if($('#fail2ban_wait_{tmpl_var name='search'}').length && input.val() == input.prop('defaultValue')) ISPConfig.loadContent('monitor/fail2ban_log.php?search={tmpl_var name='search'}');
-	}, 10000);
+	//* reload until all servers answered, unless the page was left or something is being entered
+	(function() {
+		var reload = function() {
+			if(!$('#fail2ban_wait_{tmpl_var name='search'}').length) return;
+			var changed = $('#pageContent input[type=text]').filter(function() { return this.value != this.defaultValue; }).length;
+			if(!changed && !$('.datetimepicker:visible').length) ISPConfig.loadContent('monitor/fail2ban_log.php?search={tmpl_var name='search'}');
+			else setTimeout(reload, 10000);
+		};
+		setTimeout(reload, 10000);
+	})();
 </script>
 </tmpl_if>
 <tmpl_if name="notices"><tmpl_loop name="notices"><div class="alert alert-warning">{tmpl_var name='notice'}</div></tmpl_loop></tmpl_if>
@@ -20,13 +25,16 @@
 	<table class="table">
 		<thead class="dark form-group-sm">
 			<tr>
-				<th {tmpl_var name='head_log_time'} style="width:18%">{tmpl_var name='time_txt'}</th>
+				<th {tmpl_var name='head_log_time'} style="width:21%">{tmpl_var name='time_txt'}</th>
 				<th {tmpl_var name='head_log_server'} style="width:22%">{tmpl_var name='server_txt'}</th>
-				<th {tmpl_var name='head_log_event'} style="width:52%">{tmpl_var name='event_txt'}</th>
+				<th {tmpl_var name='head_log_event'} style="width:49%">{tmpl_var name='event_txt'}</th>
 				<th class="text-right" style="width:8%">{tmpl_var name='limit_log'}</th>
 			</tr>
 			<tr>
-				<td>&nbsp;</td>
+				<td>
+					<input class="form-control" type="text" name="log_from" value="{tmpl_var name='log_from'}" placeholder="{tmpl_var name='from_txt'}" title="{tmpl_var name='from_txt'}" aria-label="{tmpl_var name='from_txt'}" autocomplete="off" data-input-element="datetime" data-date-force-parse="false" data-date-format="yyyy-mm-dd hh:ii" />
+					<input class="form-control" type="text" name="log_to" value="{tmpl_var name='log_to'}" placeholder="{tmpl_var name='to_txt'}" title="{tmpl_var name='to_txt'}" aria-label="{tmpl_var name='to_txt'}" autocomplete="off" data-input-element="datetime" data-date-force-parse="false" data-date-format="yyyy-mm-dd hh:ii" style="margin-top:6px" />
+				</td>
 				<td><select class="form-control" name="log_server" aria-label="{tmpl_var name='server_txt'}">{tmpl_var name='log_server'}</select></td>
 				<td><input class="form-control fail2ban-ip" type="text" name="log_ip" value="{tmpl_var name='log_ip'}" placeholder="{tmpl_var name='ip_net_txt'}" aria-label="{tmpl_var name='ip_net_txt'}" /></td>
 				<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow" name="Filter" id="Filter" value="1" title="{tmpl_var name='search_txt'}" data-submit-form="pageForm" data-form-action="monitor/fail2ban_log.php?do=filter"><span class="icon icon-filter"></span></button></td>
