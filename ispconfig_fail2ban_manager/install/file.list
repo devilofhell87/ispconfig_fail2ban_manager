@@ -4,6 +4,7 @@
 # server part
 c:lib/fail2ban_net.inc.php:server/lib/classes/fail2ban_net.inc.php
 c:server/ispconfig_fail2ban_manager.inc.php:server/lib/classes/ispconfig_fail2ban_manager.inc.php
+c:server/ispconfig_fail2ban_manager_updater.inc.php:server/lib/classes/ispconfig_fail2ban_manager_updater.inc.php
 c:server/ispconfig_fail2ban_manager_plugin.inc.php:server/plugins-enabled/ispconfig_fail2ban_manager_plugin.inc.php
 c:server/110-ispconfig_fail2ban_manager.inc.php:server/lib/classes/cron.d/110-ispconfig_fail2ban_manager.inc.php
 

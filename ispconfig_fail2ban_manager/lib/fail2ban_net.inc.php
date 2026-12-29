@@ -6,10 +6,13 @@
 class fail2ban_net {
 
 	//* same as in the file version, build.sh compares them
-	const VERSION = '1.8.0';
+	const VERSION = '1.9.0';
 
-	//* the last version that changed the part for the servers: older servers have to be updated
+	//* older servers do not work completely with this panel and have to be updated
 	const SERVER_VERSION = '1.8.0';
+
+	//* the first version that can update itself from the panel
+	const UPDATE_VERSION = '1.9.0';
 
 	//* the jail for bans from the panel, created by install/permanent_jail.inc.php
 	const PERMANENT_JAIL = 'permanent-ban';

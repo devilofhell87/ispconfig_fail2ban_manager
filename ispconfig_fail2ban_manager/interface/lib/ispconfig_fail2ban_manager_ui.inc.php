@@ -92,6 +92,32 @@ class ispconfig_fail2ban_manager_ui {
 		return $count;
 	}
 
+	/** Queue the update of one server to the latest release */
+	public function queueUpdate($server_id) {
+		global $app;
+
+		//* old results are of no use
+		$this->deleteJobs(array('update'), 30 * 86400);
+		$param = json_encode(array('id' => bin2hex(random_bytes(8))));
+		return $app->db->query('INSERT INTO sys_remoteaction (sys_userid, server_id, tstamp, action_type, action_param, action_state, response) VALUES (?, ?, UNIX_TIMESTAMP(), ?, ?, ?, ?)', $app->auth->get_user_id(), $server_id, 'ispconfig_fail2ban_manager_update', $param, 'pending', '');
+	}
+
+	/** The last update job of every server: id => array(state, response, tstamp, running) */
+	public function updates() {
+		global $app;
+
+		$updates = array();
+		foreach($app->db->queryAllRecords("SELECT server_id, action_state, response, tstamp FROM sys_remoteaction WHERE action_type = 'ispconfig_fail2ban_manager_update' ORDER BY action_id") as $job) {
+			$id = (int)$job['server_id'];
+			$servers = $this->servers();
+			//* a finished update shows with the next report of the server
+			$running = $job['action_state'] == 'pending'
+				|| ($job['action_state'] == 'ok' && isset($servers[$id]) && $servers[$id]['created'] <= $job['tstamp']);
+			$updates[$id] = array('state' => $job['action_state'], 'response' => $job['response'], 'tstamp' => (int)$job['tstamp'], 'running' => $running);
+		}
+		return $updates;
+	}
+
 	/** Text key: why the last queue() call created no job */
 	public function problem() {
 		return $this->problem;

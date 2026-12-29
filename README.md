@@ -43,8 +43,19 @@ The extension adds four pages to **Monitor > Fail2ban**, visible to administrato
 **Versions**
 
 - Shows the version of the extension on every server and which ones have to be updated.
+- Updates one server or all of them to the latest release, see [Updates](#updates).
 
 The pages are in English and Italian and follow the language of the ISPConfig user.
+
+## Updates
+
+- The master asks GitHub once an hour for the number of the latest release. It sends no data about your
+  servers.
+- With the button **Update** a server downloads that release from GitHub over HTTPS and installs it as
+  root. The address of this repository is fixed in the extension: the panel can start an update, but it
+  can not choose another source or an older version.
+- When the update fails, the server restores its previous version and the page shows the reason.
+- Nothing is updated without a click.
 
 ## How it works
 

@@ -16,30 +16,89 @@ const FAIL2BAN_STALE_AFTER = 300;
 
 $date_format = $app->lng('conf_format_datetime');
 if($date_format == 'conf_format_datetime') $date_format = 'Y-m-d H:i';
-$classes = array('current' => 'success', 'available' => 'warning', 'required' => 'danger', 'newer' => 'danger');
+$classes = array('current' => 'success', 'available' => 'warning', 'required' => 'danger');
 $fail2ban = array('ok' => 'fail2ban_running_txt', 'down' => 'fail2ban_down_txt', 'not_installed' => 'fail2ban_missing_txt');
 
-$records = array();
-foreach($ui->servers() as $server) {
-	if($server['data'] === null) {
-		$records[] = array('server' => $ui->esc($server['name']), 'version' => '-', 'class' => 'danger',
-			'state' => $wb['version_none_txt'], 'fail2ban' => '-', 'reported' => '-');
-		continue;
+$servers = $ui->servers();
+//* the latest release as the master knows it, or what is already installed somewhere
+$release = '';
+$latest = fail2ban_net::VERSION;
+foreach($servers as $server) {
+	if(!empty($server['data']['latest']) && is_string($server['data']['latest'])) $release = $server['data']['latest'];
+	foreach(array($release, $ui->version($server)) as $version) {
+		if(preg_match('/^\d+\.\d+\.\d+$/D', $version) && version_compare($version, $latest, '>')) $latest = $version;
 	}
+}
+
+//* Which servers can be updated from here
+$updates = $ui->updates();
+$can_update = array();
+$by_hand = array();
+foreach($servers as $id => $server) {
 	$version = $ui->version($server);
-	$state = fail2ban_net::updateState($version);
-	$status = $server['data']['status'];
-	$records[] = array(
-		'server' => $ui->esc($server['name']),
-		'version' => $version != '' ? $ui->esc($version) : $wb['version_unknown_txt'],
-		'class' => $classes[$state],
-		'state' => $ui->esc(sprintf($wb['version_'.$state.'_txt'], fail2ban_net::VERSION)),
-		'fail2ban' => isset($fail2ban[$status]) ? $wb[$fail2ban[$status]] : '-',
-		'reported' => date($date_format, $server['created']),
-		'stale' => $server['created'] < time() - FAIL2BAN_STALE_AFTER ? 1 : 0
-	);
+	if($server['data'] === null || fail2ban_net::updateState($version, $latest) == 'current') continue;
+	if($version == '' || version_compare($version, fail2ban_net::UPDATE_VERSION, '<')) $by_hand[] = $server['name'];
+	elseif(!isset($updates[$id]) || !$updates[$id]['running']) $can_update[$id] = $id;
+}
+
+$msg = '';
+$error = '';
+if($ui->input('do') == 'update' && $_SERVER['REQUEST_METHOD'] == 'POST') {
+	$app->auth->csrf_token_check();
+	$server_id = $app->functions->intval($ui->input('server'));
+	$count = 0;
+	foreach($can_update as $id) {
+		if(($server_id == 0 || $server_id == $id) && $ui->queueUpdate($id)) {
+			$count++;
+			unset($can_update[$id]);
+		}
+	}
+	if($count > 0) $msg = sprintf($wb['update_queued_txt'], $count);
+	else $error = $wb['error_no_update_txt'];
+	$updates = $ui->updates();
+}
+
+$records = array();
+$refresh = false;
+foreach($servers as $id => $server) {
+	$record = array('server' => $ui->esc($server['name']), 'version' => '-', 'class' => 'danger', 'state' => $wb['version_none_txt'],
+		'fail2ban' => '-', 'reported' => '-', 'can_update' => isset($can_update[$id]) ? 1 : 0,
+		'link_update' => $ui->escJs('monitor/fail2ban_versions.php?do=update&server='.$id),
+		'confirm_update' => $ui->escJs(sprintf($wb['confirm_update_txt'], $server['name'])));
+	if($server['data'] !== null) {
+		$version = $ui->version($server);
+		$state = fail2ban_net::updateState($version, $latest);
+		$status = $server['data']['status'];
+		$record['is_master'] = empty($server['data']['master']) ? 0 : 1;
+		$record['version'] = $version != '' ? $ui->esc($version) : $wb['version_unknown_txt'];
+		$record['class'] = $classes[$state];
+		$record['state'] = $ui->esc(sprintf($wb['version_'.$state.'_txt'], $latest));
+		$record['fail2ban'] = isset($fail2ban[$status]) ? $wb[$fail2ban[$status]] : '-';
+		$record['reported'] = date($date_format, $server['created']);
+		$record['stale'] = $server['created'] < time() - FAIL2BAN_STALE_AFTER ? 1 : 0;
+		if(isset($updates[$id]) && $state != 'current') {
+			$job = $updates[$id];
+			if($job['running']) {
+				$record['class'] = 'info';
+				$record['state'] = $wb['update_running_txt'];
+				//* a server that has not answered for a while is not worth reloading for
+				if($job['tstamp'] > time() - FAIL2BAN_STALE_AFTER) $refresh = true;
+			} elseif($job['state'] == 'error') {
+				$text = 'result_'.$job['response'].'_txt';
+				$record['class'] = 'danger';
+				$record['state'] .= '. '.$wb[isset($wb[$text]) ? $text : 'result_update_failed_txt'];
+			}
+		}
+	}
+	$records[] = $record;
 }
 $app->tpl->setLoop('records', $records);
-$app->tpl->setVar('master_version', $ui->esc(sprintf($wb['versions_desc_txt'], fail2ban_net::VERSION)));
+$app->tpl->setVar('msg', $ui->esc($msg));
+$app->tpl->setVar('error', $ui->esc($error));
+$app->tpl->setVar('description', $ui->esc(sprintf($wb[$release != '' ? 'versions_desc_txt' : 'versions_no_release_txt'], $latest)));
+$app->tpl->setVar('by_hand', $by_hand ? $ui->esc(sprintf($wb['update_by_hand_txt'], implode(', ', $by_hand))) : '');
+$app->tpl->setVar('can_update_any', $can_update ? 1 : 0);
+$app->tpl->setVar('confirm_update_all', $ui->escJs($wb['confirm_update_all_txt']));
+$app->tpl->setVar('refresh', $refresh ? bin2hex(random_bytes(4)) : '');
 
 $ui->show($wb);

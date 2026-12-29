@@ -1,33 +1,54 @@
 <div class='page-header'>
 	<h1>{tmpl_var name='versions_head_txt'}</h1>
 </div>
-<p>{tmpl_var name='master_version'}</p>
+
+<tmpl_if name="msg"><div class="alert alert-success">{tmpl_var name='msg'}</div></tmpl_if>
+<tmpl_if name="error"><div class="alert alert-danger">{tmpl_var name='error'}</div></tmpl_if>
+<tmpl_if name="by_hand"><div class="alert alert-warning">{tmpl_var name='by_hand'}</div></tmpl_if>
+
+<p>{tmpl_var name='description'}</p>
 
 <div class="table-wrapper marginTop15">
 	<table class="table">
 		<thead class="dark">
 			<tr>
-				<th>{tmpl_var name='server_txt'}</th>
-				<th>{tmpl_var name='version_txt'}</th>
-				<th>{tmpl_var name='state_txt'}</th>
-				<th>fail2ban</th>
-				<th>{tmpl_var name='reported_txt'}</th>
+				<th style="width:25%">{tmpl_var name='server_txt'}</th>
+				<th style="width:14%">{tmpl_var name='version_txt'}</th>
+				<th style="width:24%">{tmpl_var name='state_txt'}</th>
+				<th style="width:11%">fail2ban</th>
+				<th style="width:15%">{tmpl_var name='reported_txt'}</th>
+				<th class="text-right">&nbsp;</th>
 			</tr>
 		</thead>
 		<tbody>
 			<tmpl_if name="records">
 			<tmpl_loop name="records">
 				<tr>
-					<td>{tmpl_var name='server'}</td>
+					<td style="white-space:normal">{tmpl_var name='server'}<tmpl_if name="is_master"> (master)</tmpl_if></td>
 					<td>{tmpl_var name='version'}</td>
 					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}">{tmpl_var name='state'}</span></td>
 					<td>{tmpl_var name='fail2ban'}</td>
 					<td><tmpl_if name="stale"><span class="text-danger">{tmpl_var name='reported'}</span><tmpl_else>{tmpl_var name='reported'}</tmpl_if></td>
+					<td class="text-right"><button type="button" class="btn btn-default formbutton-default formbutton-narrow"<tmpl_unless name="can_update"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit({tmpl_var name='link_update'}, {tmpl_var name='confirm_update'});">{tmpl_var name='update_txt'}</button></td>
 				</tr>
 			</tmpl_loop>
 			<tmpl_else>
-				<tr><td colspan="5">{tmpl_var name='no_servers_txt'}</td></tr>
+				<tr><td colspan="6">{tmpl_var name='no_servers_txt'}</td></tr>
 			</tmpl_if>
 		</tbody>
 	</table>
 </div>
+<div class="row form-group">
+	<div class="col-sm-12 text-right"><button type="button" class="btn btn-default formbutton-default" id="fail2ban_update_all"<tmpl_unless name="can_update_any"> disabled="disabled"</tmpl_unless> onclick="fail2banSubmit('monitor/fail2ban_versions.php?do=update&server=0', {tmpl_var name='confirm_update_all'});">{tmpl_var name='update_all_txt'}</button></div>
+</div>
+
+{tmpl_var name='fail2ban_script'}
+<tmpl_if name="refresh">
+<script type="text/javascript">
+	//* show the result of the running updates, unless the page was left
+	setTimeout(function() {
+		if($('#fail2ban_refresh_{tmpl_var name='refresh'}').length) fail2banSubmit('monitor/fail2ban_versions.php');
+	}, 10000);
+</script>
+<span id="fail2ban_refresh_{tmpl_var name='refresh'}"></span>
+</tmpl_if>

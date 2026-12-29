@@ -64,8 +64,14 @@ Instead of the package you can use a copy of the repository and run its `install
 
 ## Update
 
-Unpack the new version and run `install.sh` again, on the master first and then on each slave. The
-whitelist is kept. It ends with `Updated to version <version>.`
+Open **Monitor > Fail2ban > Versions** and press **Update** next to a server, or **Update all**. It takes
+about a minute. The servers need access to `github.com` and `release-assets.githubusercontent.com` over HTTPS.
+
+Servers with a version before 1.9.0, or without access to GitHub, are updated by hand: unpack the new
+version and run `install.sh` again, on the master first and then on each slave. It ends with
+`Updated to version <version>.`
+
+The whitelist and all bans are kept in both cases.
 
 Keep the same version on all servers. The [changelog](CHANGELOG.md) lists what changed.
 
@@ -109,6 +115,7 @@ grep ispconfig_fail2ban_manager /var/log/ispconfig/ispconfig.log
 
 | Problem | What to do |
 |---|---|
+| **Versions** says that an update failed | The text names the reason. For a download, check on that server that `curl -sIL https://github.com` answers. For the installation, look at the messages in the log. |
 | No **Fail2ban** entry in the Monitor menu | Log out and in again. The pages are for administrators only. |
 | "no data" for a server | Install the extension there. If it is installed, check that the ISPConfig cron job of root runs. |
 | "the data is old" | The ISPConfig cron job of that server no longer runs, or it cannot reach the master database. |

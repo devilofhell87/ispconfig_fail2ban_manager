@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.9.0 - 2026-12-29
+
+Update the master **and every slave** by hand with `install.sh`. From the next version on the buttons
+below do this.
+
+### Added
+
+- Page **Versions**: buttons to update one server or all of them. Each server downloads the latest
+  release from GitHub and installs it.
+- The page compares the servers with the latest release on GitHub and marks the master.
+
+### Changed
+
+- When an update fails, also one with `install.sh`, the previous version is restored.
+
 ## 1.8.0 - 2026-12-29
 
 Update the master **and every slave**. Only from this version on a server reports its version.

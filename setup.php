@@ -114,8 +114,13 @@ foreach(array('license', 'dbversion') as $file) {
 	if(is_file($target.'/'.$file)) copy($target.'/'.$file, $new.'/'.$file);
 }
 $installer->disable_files($name);
-if(!rename($target, $old) || !rename($new, $target)) fail2ban_finish(false, '');
-$ok = $installer->run_sql_migrations($name) && $installer->register_master_grants($name) && $installer->enable_files($name);
+if(!rename($target, $old)) fail2ban_finish(false, '');
+$ok = rename($new, $target) && $installer->run_sql_migrations($name) && $installer->register_master_grants($name) && $installer->enable_files($name);
 if($ok) exec('rm -rf '.escapeshellarg($old));
+else {
+	$installer->disable_files($name);
+	exec('rm -rf '.escapeshellarg($target));
+	if(rename($old, $target) && $installer->enable_files($name)) fwrite(STDERR, "The update failed, the previous version was restored.\n");
+}
 fail2ban_install_jail($ok);
 fail2ban_finish($ok, 'Updated to version '.$version.'.');

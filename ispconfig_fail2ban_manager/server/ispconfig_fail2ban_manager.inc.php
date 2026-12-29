@@ -189,11 +189,24 @@ class ispconfig_fail2ban_manager {
 		return $app->system->last_exec_out();
 	}
 
+	/** The master database is the local one, same test as in the core */
+	private function isMaster() {
+		global $conf;
+
+		return empty($conf['dbmaster_host']) || ($conf['dbmaster_host'] == $conf['db_host']
+			&& $conf['dbmaster_database'] == $conf['db_database'] && $conf['dbmaster_port'] == $conf['db_port']);
+	}
+
 	/** Store the current bans of this server in monitor_data on the master */
 	public function report() {
 		global $app, $conf;
 
 		$data = array('version' => fail2ban_net::VERSION, 'status' => 'ok', 'jails' => array());
+		if($this->isMaster()) {
+			$app->uses('ispconfig_fail2ban_manager_updater');
+			$data['master'] = true;
+			$data['latest'] = $app->ispconfig_fail2ban_manager_updater->latestCached();
+		}
 		if(!$app->system->is_installed('fail2ban-client')) {
 			$data['status'] = 'not_installed';
 		} else {
