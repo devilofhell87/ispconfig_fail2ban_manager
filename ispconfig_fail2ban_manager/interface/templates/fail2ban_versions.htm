@@ -24,7 +24,7 @@
 			<tmpl_if name="records">
 			<tmpl_loop name="records">
 				<tr>
-					<td style="white-space:normal">{tmpl_var name='server'}<tmpl_if name="is_master"> (master)</tmpl_if></td>
+					<td style="white-space:normal">{tmpl_var name='server'} <tmpl_if name="is_master"><i class="fa fa-star text-warning" role="img" title="Master" aria-label="Master"></i></tmpl_if></td>
 					<td>{tmpl_var name='version'}</td>
 					<td style="white-space:normal"><span class="text-{tmpl_var name='class'}">{tmpl_var name='state'}</span></td>
 					<td>{tmpl_var name='fail2ban'}</td>

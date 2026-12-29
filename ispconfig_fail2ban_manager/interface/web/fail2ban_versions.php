@@ -20,6 +20,8 @@ $classes = array('current' => 'success', 'available' => 'warning', 'required' =>
 $fail2ban = array('ok' => 'fail2ban_running_txt', 'down' => 'fail2ban_down_txt', 'not_installed' => 'fail2ban_missing_txt');
 
 $servers = $ui->servers();
+//* the master first, the others stay sorted by name
+uasort($servers, function($a, $b) { return (int)!empty($b['data']['master']) <=> (int)!empty($a['data']['master']); });
 $msg = '';
 $error = '';
 $do = $_SERVER['REQUEST_METHOD'] == 'POST' ? $ui->input('do') : '';

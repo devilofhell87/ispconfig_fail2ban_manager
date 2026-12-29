@@ -6,6 +6,10 @@
 
 - **Versions:** the button **Check for updates** asks GitHub for the latest release right away.
 
+### Changed
+
+- **Versions:** the master comes first and has a star.
+
 ## 1.9.1 - 2026-12-29
 
 ### Changed
